@@ -177,6 +177,7 @@ MJ.I18N.en = {
 "◂ PARAMETRI": "◂ PARAMETERS",
 "◆ crea un keyframe al frame corrente · ∿ aggiunge un LFO · doppio clic sullo slider = default": "◆ creates a keyframe at the current frame · ∿ adds an LFO · double-click a slider = default",
 "nessun parametro continuo": "no continuous parameters",
+"Trascina per cambiare · doppio clic: valore iniziale": "Drag to change · double-click: initial value",
 "mutata": "mutated",
 "ridotto": "reduced",
 "⚠ AVVISO": "⚠ NOTICE",

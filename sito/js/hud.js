@@ -292,7 +292,9 @@
           const r = document.createElement('div');
           r.className = 'hw-p' + (a ? ' ' + a : '');
           r.innerHTML = `<span class="l">${a === 'k' ? '◆ ' : a === 'f' ? '∿ ' : ''}${d.label}</span><span class="v"></span><span class="b"><i></i></span>`;
+          r.title = 'Trascina per cambiare · doppio clic: valore iniziale';
           box.append(r);
+          scrub(r, d);
           return { d, v: $('.v', r), i: $('.b i', r) };
         });
         if (!rows.length) box.innerHTML = '<div class="hw-empty">nessun parametro continuo</div>';
@@ -307,6 +309,42 @@
         r.v.textContent = v.toFixed(dec);
       }
     };
+  }
+
+  // trascinando una riga si cambia il parametro: utile soprattutto in meditazione, dove il pannello è nascosto
+  function scrub(r, d) {
+    const bar = $('.b', r);
+    const send = (v, type) => {
+      const sl = ui.paramSlider && ui.paramSlider(d.key);
+      if (!sl) return;
+      if (v != null) sl.value = v;
+      sl.dispatchEvent(new Event(type, { bubbles: true }));
+    };
+    const valueAt = (x) => {
+      const R = bar.getBoundingClientRect();
+      const t = Math.max(0, Math.min(1, (x - R.left) / (R.width || 1)));
+      const v = d.min + t * (d.max - d.min);
+      return Math.round(v / d.step) * d.step;
+    };
+    r.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      e.preventDefault(); e.stopPropagation();
+      r.setPointerCapture(e.pointerId);
+      r.classList.add('scrub');
+      send(valueAt(e.clientX), 'input');
+      const move = (ev) => send(valueAt(ev.clientX), 'input');
+      const up = () => {
+        r.removeEventListener('pointermove', move);
+        r.removeEventListener('pointerup', up);
+        r.removeEventListener('pointercancel', up);
+        r.classList.remove('scrub');
+        send(null, 'change');
+      };
+      r.addEventListener('pointermove', move);
+      r.addEventListener('pointerup', up);
+      r.addEventListener('pointercancel', up);
+    });
+    r.addEventListener('dblclick', (e) => { e.stopPropagation(); send(null, 'dblclick'); });
   }
 
   /* ------------------------------------------------------- PALETTE */
