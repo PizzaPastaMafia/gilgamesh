@@ -4,7 +4,9 @@
    testo che compare nel documento (nodi di testo + attributi title/placeholder),
    anche quelli creati dopo dal codice, tramite un MutationObserver:
      - dizionario esatto  MJ.I18N[lang][testo italiano] = traduzione
-     - pattern per i testi con parti variabili (messaggi di stato ecc.)
+       (i18n-en.js / i18n-de.js, scaricati solo quando quella lingua serve)
+     - pattern per i testi con parti variabili (messaggi di stato ecc.,
+       i18n-pat.js, sempre caricato perché è piccolo)
    Il testo originale di ogni nodo viene ricordato, così si può tornare
    all'italiano o passare a un'altra lingua in qualsiasi momento.
    I testi disegnati su canvas usano MJ.t('…') direttamente.
@@ -12,8 +14,23 @@
 (() => {
   'use strict';
 
-  MJ.I18N = MJ.I18N || { en: {}, de: {} };
+  MJ.I18N = MJ.I18N || {};
   MJ.I18N_PAT = MJ.I18N_PAT || [];
+  // i dizionari stanno accanto a questo script, con la stessa ?v= per la cache
+  const me = document.currentScript;
+  const DICT_BASE = me ? me.src.replace(/[?#].*$/, '').replace(/[^/]*$/, '') : 'js/';
+  const DICT_QS = me && me.src.includes('?') ? '?' + me.src.split('?')[1] : '';
+  const pending = {};
+  function loadDict(l) {
+    if (MJ.I18N[l]) return Promise.resolve();
+    return (pending[l] ||= new Promise((resolve, reject) => {
+      const sc = document.createElement('script');
+      sc.src = `${DICT_BASE}i18n-${l}.js${DICT_QS}`;
+      sc.onload = () => (MJ.I18N[l] ? resolve() : reject(new Error('dizionario vuoto: ' + l)));
+      sc.onerror = () => { delete pending[l]; reject(new Error('dizionario non caricato: ' + l)); };
+      document.head.append(sc);
+    }));
+  }
   const KEY = 'gilgamesh.lang';
   let lang = 'it';
   try { lang = localStorage.getItem(KEY) || 'it'; } catch (e) { /* storage bloccato */ }
@@ -23,6 +40,7 @@
   function t(s) {
     if (lang === 'it' || !s) return s;
     const d = MJ.I18N[lang];
+    if (!d) return s; // dizionario ancora in arrivo: resta l'italiano
     const k = s.trim().replace(/\s+/g, ' ');
     if (!k) return s;
     let r = d[k];
@@ -102,8 +120,18 @@
 
   function setLang(l) {
     if (!['it', 'en', 'de'].includes(l)) return;
-    lang = l;
     try { localStorage.setItem(KEY, l); } catch (e) { /* storage bloccato */ }
+    document.querySelectorAll('.lang-sw [data-lang]').forEach((b) => b.classList.toggle('on', b.dataset.lang === l));
+    want = l;
+    if (l !== 'it' && !MJ.I18N[l]) {
+      loadDict(l).then(() => { if (want === l) apply(l); }, (err) => console.error(err));
+      return;
+    }
+    apply(l);
+  }
+  let want = lang;
+  function apply(l) {
+    lang = l;
     document.documentElement.lang = l;
     busy = true;
     try { walk(document.body); } finally { busy = false; }

@@ -10,8 +10,8 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  # Folder in this repository that holds the website (index.html lives here).
-  SITE_DIR: sito
+  # Folder that gets published: the minified build of sito/ made by tools/build.mjs.
+  SITE_DIR: dist
   # Folder on the server that nginx serves (mounted as /usr/share/nginx/html).
   REMOTE_DIR: /home/lorenzo/gilgamesh/sito
 
@@ -20,6 +20,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Build (bundle and minify sito/ into dist/)
+        run: |
+          npm ci
+          node tools/build.mjs
 
       - name: Set up SSH
         env:
