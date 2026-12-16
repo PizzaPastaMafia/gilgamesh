@@ -2588,6 +2588,8 @@
       const th = el('div', 'thumb');
       const im = el('img');
       im.width = im.height = 200; im.alt = ''; im.decoding = 'async';
+      // dimensioni anche inline: un browser con il CSS vecchio in cache la mostrerebbe a 200 px fissi
+      im.style.cssText = 'width:100%;height:100%;display:block';
       im.dataset.src = `img/hub/${g.id}.gif?v=${THUMB_V}`;
       thumbObserver.observe(im);
       im.addEventListener('error', () => {
@@ -2625,6 +2627,7 @@
         it.dataset.id = g.id;
         const c = el('img');
         c.width = c.height = 64; c.alt = ''; c.decoding = 'async';
+        c.style.width = c.style.height = '32px';
         c.src = `img/hub/${g.id}.png?v=${THUMB_V}`;
         c.addEventListener('error', () => {
           const cv = el('canvas'); cv.width = cv.height = 64;
