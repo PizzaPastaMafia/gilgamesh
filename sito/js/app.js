@@ -27,6 +27,22 @@
   };
   const defaultsOf = (defs) => Object.fromEntries(defs.map((p) => [p.key, p.value]));
   const nextTick = () => new Promise((r) => setTimeout(r, 0));
+  /* Le anteprime dell'hub sono GIF pre-renderizzate (tools/hub-thumbs.mjs).
+     Il rendering dal vivo (makeThumbs) resta solo come ripiego per i generatori senza GIF. */
+  const THUMB_V = 1; // aumentalo quando rigeneri le anteprime
+  const thumbQueue = new Set();
+  /* le GIF (~30-380 KB l'una) si scaricano solo dopo il load della pagina e solo
+     per le schede visibili nella griglia dell'hub: loading="lazy" non basta,
+     perché la griglia è abbastanza corta da rientrare tutta nella sua soglia */
+  const pageLoaded = new Promise((r) => (document.readyState === 'complete' ? r() : addEventListener('load', r, { once: true })));
+  const thumbObserver = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      thumbObserver.unobserve(e.target);
+      pageLoaded.then(() => { e.target.src = e.target.dataset.src; });
+    }
+  }, { root: document.querySelector('#hubGrid'), rootMargin: '150px 0px' });
+  let thumbRunning = false;
   const download = (blob, name) => {
     const a = el('a');
     a.href = URL.createObjectURL(blob);
@@ -2543,7 +2559,8 @@
     requestAnimationFrame(tick);
     const dt = Math.min(now - last, 250);
     last = now;
-    if (app.playing && !app.busy && app.gen) {
+    // con l'hub aperto la viewport è coperta: niente simulazione nascosta
+    if (app.playing && !app.busy && app.gen && !hubIsOpen()) {
       acc += dt;
       const step = 1000 / app.fps;
       if (acc >= step) {
@@ -2569,8 +2586,18 @@
     for (const g of MJ.generators) {
       const card = el('div', 'card');
       const th = el('div', 'thumb');
-      const c = el('canvas'); c.width = c.height = 200;
-      th.append(c);
+      const im = el('img');
+      im.width = im.height = 200; im.alt = ''; im.decoding = 'async';
+      im.dataset.src = `img/hub/${g.id}.gif?v=${THUMB_V}`;
+      thumbObserver.observe(im);
+      im.addEventListener('error', () => {
+        // nessuna GIF pre-renderizzata (generatore nuovo?): ripiego sul rendering dal vivo
+        const c = el('canvas'); c.width = c.height = 200;
+        im.replaceWith(c);
+        g._hubCanvas = c;
+        thumbQueue.add(g); makeThumbs();
+      }, { once: true });
+      th.append(im);
       const body = el('div', 'body');
       const chip = el('span', 'chip', g.category);
       chip.style.setProperty('--cc', CAT_COLOR[g.category] || 'var(--olive)');
@@ -2578,7 +2605,6 @@
       card.append(th, body);
       card.addEventListener('click', () => { loadGen(g.id); closeHub(); });
       grid.append(card);
-      g._hubCanvas = c;
     }
   }
 
@@ -2597,11 +2623,18 @@
       for (const g of MJ.generators.filter((x) => x.category === cat)) {
         const it = el('div', 'gitem');
         it.dataset.id = g.id;
-        const c = el('canvas'); c.width = c.height = 64;
+        const c = el('img');
+        c.width = c.height = 64; c.alt = ''; c.decoding = 'async';
+        c.src = `img/hub/${g.id}.png?v=${THUMB_V}`;
+        c.addEventListener('error', () => {
+          const cv = el('canvas'); cv.width = cv.height = 64;
+          c.replaceWith(cv);
+          g._listCanvas = cv;
+          thumbQueue.add(g); makeThumbs();
+        }, { once: true });
         it.append(c, el('span', 'gn', g.name));
         it.addEventListener('click', () => loadGen(g.id));
         list.append(it);
-        g._listCanvas = c;
         const mi = el('div', 'mi', `${g.name}<kbd>${++n}</kbd>`);
         mi.dataset.gen = g.id;
         mi.addEventListener('click', () => { closeMenus(); loadGen(g.id); });
@@ -2611,7 +2644,11 @@
   }
 
   async function makeThumbs() {
-    for (const g of MJ.generators) {
+    if (thumbRunning) return;
+    thumbRunning = true;
+    await nextTick(); // raccoglie gli altri errori di caricamento prima di partire
+    for (const g of thumbQueue) {
+      thumbQueue.delete(g);
       const S = 200;
       const c = document.createElement('canvas');
       c.width = c.height = S;
@@ -2636,6 +2673,7 @@
       g._listCanvas?.getContext('2d').drawImage(c, 0, 0, 64, 64);
       await nextTick();
     }
+    thumbRunning = false;
   }
   /* fascia animata dell'hub: a ogni visita un generatore (e un seed) diverso */
   const hubBanner = (() => {
@@ -2696,6 +2734,7 @@
     document.addEventListener('fullscreenchange', sync);
     sync();
   }
+  const hubIsOpen = () => $('#hub').classList.contains('open');
   const openHub = () => { $('#hub').classList.add('open'); hubBanner.start(); };
   const closeHub = () => { $('#hub').classList.remove('open'); hubBanner.stop(); };
 
@@ -2905,5 +2944,5 @@
     setFxUid: (n) => { fxUid = Math.max(fxUid, n); },
   };
   requestAnimationFrame(tick);
-  (document.fonts?.ready || Promise.resolve()).then(() => { fitAll(); tlDraw(); makeThumbs(); });
+  (document.fonts?.ready || Promise.resolve()).then(() => { fitAll(); tlDraw(); });
 })();
