@@ -2937,7 +2937,10 @@
     ready.then(() => $$('.hub-logo, .tb-name').forEach(opticalSpacing));
   }
 
-  MJ.ui = { CAT_COLOR, fitAll, tlDraw, shownFrame, run, lfoOn, setTab, seek };
+  // cursore di un parametro del generatore nel pannello: i widget lo pilotano con eventi input/change,
+  // così passano dalla stessa logica (keyframe, annulla, link condiviso) anche col pannello nascosto
+  const paramSlider = (key) => (rows['g.' + key] && rows['g.' + key].sl) || null;
+  MJ.ui = { CAT_COLOR, fitAll, tlDraw, shownFrame, run, lfoOn, setTab, seek, paramSlider };
   // funzioni interne usate da js/project.js (progetto, link, annulla, export extra…)
   MJ.api = {
     app, $, $$, el, status, download, baseName, loadGen, applyValues, setSize, resetAll, markDirty, dropBake,

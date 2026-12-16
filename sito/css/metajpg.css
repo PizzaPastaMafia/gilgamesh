@@ -561,7 +561,10 @@ input[type=range].slider::-moz-range-thumb { width: 9px; height: 16px; border-ra
 .hw-p { display: grid; grid-template-columns: 1fr 52px; gap: 0 6px; align-items: center; }
 .hw-p .l { color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hw-p .v { font-family: var(--dot); text-transform: uppercase; font-weight: 400; font-size: 12px; text-align: right; color: var(--text); }
-.hw-p .b { grid-column: 1 / -1; height: 5px; background: #221a14; position: relative; }
+.hw-p { cursor: ew-resize; touch-action: none; user-select: none; }
+.hw-p:hover .l, .hw-p.scrub .l { color: var(--text); }
+.hw-p .b { grid-column: 1 / -1; height: 7px; background: #221a14; position: relative; }
+.hw-p:hover .b, .hw-p.scrub .b { outline: 1px solid var(--dim); }
 .hw-p .b i { position: absolute; inset: 0 auto 0 0; background: var(--olive); display: block; }
 .hw-p.k .l, .hw-p.k .v { color: var(--orange); }
 .hw-p.k .b i { background: var(--orange); }

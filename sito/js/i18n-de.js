@@ -177,6 +177,7 @@ MJ.I18N.de = {
 "◂ PARAMETRI": "◂ PARAMETER",
 "◆ crea un keyframe al frame corrente · ∿ aggiunge un LFO · doppio clic sullo slider = default": "◆ erstellt einen Keyframe am aktuellen Frame · ∿ fügt einen LFO hinzu · Doppelklick auf Regler = Standard",
 "nessun parametro continuo": "keine stetigen Parameter",
+"Trascina per cambiare · doppio clic: valore iniziale": "Ziehen zum Ändern · Doppelklick: Anfangswert",
 "mutata": "mutiert",
 "ridotto": "verkleinert",
 "⚠ AVVISO": "⚠ HINWEIS",
