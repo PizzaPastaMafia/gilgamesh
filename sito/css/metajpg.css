@@ -103,6 +103,8 @@ button, input, select { font: inherit; color: inherit; }
 .tb-logo i:nth-child(3) { background: var(--teal); }
 .tb-logo i:nth-child(4) { background: var(--olive); }
 .tb-name { font-size: 16px; color: var(--chartreuse); letter-spacing: 1px; }
+.tb-home { display: flex; align-items: center; gap: inherit; cursor: pointer; }
+.tb-home:hover .tb-name { filter: brightness(1.25); }
 .tb-title { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: .9; }
 .tb-btns { display: flex; gap: 2px; }
 .tb-btns i {
