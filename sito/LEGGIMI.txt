@@ -1,4 +1,4 @@
-GILGAMESH · cartella per la pubblicazione (versione 202612070054)
+GILGAMESH · cartella per la pubblicazione (versione 202612162130)
 
 Carica TUTTO il contenuto di questa cartella sul server, nella cartella
 pubblica del sito (spesso public_html, www o htdocs). Il file index.html
