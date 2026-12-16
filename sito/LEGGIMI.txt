@@ -1,0 +1,15 @@
+GILGAMESH · cartella per la pubblicazione (versione 202612070054)
+
+Carica TUTTO il contenuto di questa cartella sul server, nella cartella
+pubblica del sito (spesso public_html, www o htdocs). Il file index.html
+deve stare nella cartella principale del sito o di una sua sottocartella.
+
+- Il sito deve essere servito in HTTPS: senza, il browser blocca l'export
+  MP4, la copia del link, il salvataggio in cartella e la modalità installazione.
+- Non serve nessun database né linguaggio lato server: è un sito statico.
+- La cartella screenshot/ contiene le immagini di presentazione; la prima
+  (00-copertina.png) è anche l'anteprima quando il link viene condiviso.
+  Per un'anteprima che funzioni su WhatsApp/Facebook rigenera la cartella con
+  l'indirizzo del sito:  python3 tools/build.py https://tuo-dominio.it/
+- I caratteri (Geist Pixel, Bitcount Grid Single) sono inclusi in css/fonts/:
+  il sito non dipende da servizi esterni.

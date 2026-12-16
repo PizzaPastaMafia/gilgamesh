@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gilgamesh</title>
+  <link rel="icon" href="favicon.ico?v=2" sizes="any">
+  <link rel="icon" href="img/favicon-16.png?v=2" type="image/png" sizes="16x16">
+  <link rel="icon" href="img/favicon-32.png?v=2" type="image/png" sizes="32x32">
+  <link rel="icon" href="img/favicon.svg?v=2" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=2">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Gilgamesh · Nuova Babilonia">
+  <meta property="og:description" content="Gilgamesh · Nuova Babilonia: strumento di motion design generativo nel browser. Automi cellulari, simulazioni e attrattori in loop perfetti, con palette piatte, effetti ed export MP4, GIF, WebP, APNG.">
+  <meta property="og:image" content="screenshot/00-copertina.png">
+  
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#5404CC">
+  <meta name="description" content="Gilgamesh · Nuova Babilonia: strumento di motion design generativo nel browser. Automi cellulari, simulazioni e attrattori in loop perfetti, con palette piatte, effetti ed export MP4, GIF, WebP, APNG.">
+  <link rel="preload" href="css/fonts/geist-pixel-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="css/fonts/bitcount-grid-single-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/fonts.css?v=202612070054">
+  <link rel="stylesheet" href="css/metajpg.css?v=202612070054">
+</head>
+<body>
+<div id="app">
+
+  <!-- Title bar -->
+  <header class="titlebar">
+    <span class="tb-logo"><i></i><i></i><i></i><i></i></span>
+    <span class="tb-name">Gilgamesh</span>
+    <span id="title" class="tb-title">—</span>
+    <span class="lang-sw" id="langSw" title="Lingua"><button data-lang="it">IT</button><button data-lang="en">EN</button><button data-lang="de">DE</button></span>
+    <span class="tb-btns"><i class="tb-fs" id="fsBtn" title="Schermo intero (F11)">□</i></span>
+  </header>
+
+  <!-- Menu bar -->
+  <nav class="menubar" id="menubar">
+    <div class="menu"><div class="mtitle">File</div>
+      <div class="mdrop">
+        <div class="mi" data-act="openProject">Apri progetto…<kbd>⌘O</kbd></div>
+        <div class="mi" data-act="saveProject">Salva progetto<kbd>⌘S</kbd></div>
+        <div class="mi" data-act="shareLink">Copia link condivisibile</div>
+        <div class="msep"></div>
+        <div class="mi" data-act="undo">Annulla azione<kbd>⌘Z</kbd></div>
+        <div class="mi" data-act="redo">Ripeti azione<kbd>⇧⌘Z</kbd></div>
+        <div class="msep"></div>
+        <div class="mi" data-act="png">Snapshot PNG<kbd>S</kbd></div>
+        <div class="mi" data-act="exportDlg">Esporta…<kbd>E</kbd></div>
+        <div class="mi" data-act="exportBatch">Esporta in più proporzioni…</div>
+        <div class="mi" data-act="rec">Registra video live<kbd>V</kbd></div>
+        <div class="msep"></div>
+        <div class="mi" data-act="reseed">Nuovo seed<kbd>N</kbd></div>
+      </div>
+    </div>
+    <div class="menu"><div class="mtitle">Generatore</div>
+      <div class="mdrop" id="menuGens">
+        <div class="msep" id="menuGensSep"></div>
+        <div class="mi" data-act="shapeDlg">Testo / Logo…</div>
+        <div class="mi" data-act="randomize">Randomizza parametri<kbd>X</kbd></div>
+        <div class="mi" data-act="defaults">Parametri di default</div>
+        <div class="mi" data-act="restart">Riavvia simulazione<kbd>R</kbd></div>
+        <div class="mi" data-act="clearAuto">Rimuovi tutte le automazioni</div>
+      </div>
+    </div>
+    <div class="menu"><div class="mtitle">Timeline</div>
+      <div class="mdrop">
+        <div class="mi" data-act="loopToggle">Loop on / off<kbd>L</kbd></div>
+        <div class="mi" data-act="bake">Anteprima loop (bake)<kbd>B</kbd></div>
+        <div class="msep"></div>
+        <div class="mi" data-act="home">Vai al frame 0<kbd>Home</kbd></div>
+        <div class="mi" data-act="back">Frame precedente<kbd>←</kbd></div>
+        <div class="mi" data-act="step">Frame successivo<kbd>→</kbd></div>
+      </div>
+    </div>
+    <div class="menu"><div class="mtitle">Vista</div>
+      <div class="mdrop">
+        <div class="mi" data-act="hub">Hub generatori<kbd>H</kbd></div>
+        <div class="msep"></div>
+        <div class="mi" data-act="viewSingle">Viewport singola</div>
+        <div class="mi" data-act="viewFocus">Principale + 3 varianti</div>
+        <div class="mi" data-act="viewQuad">Griglia 2×2</div>
+        <div class="mi" data-act="viewCycle">Cambia layout<kbd>Q</kbd></div>
+        <div class="msep"></div>
+        <div class="mi" data-act="remixAll">Remix varianti<kbd>M</kbd></div>
+        <div class="mi" data-act="fit">Adatta viewport<kbd>F</kbd></div>
+      </div>
+    </div>
+    <div class="menu"><div class="mtitle">HUD</div>
+      <div class="mdrop" id="menuHud">
+        <div class="mi" data-hud-panel="left">Pannello generatori<kbd>[</kbd></div>
+        <div class="mi" data-hud-panel="right">Pannello parametri<kbd>]</kbd></div>
+        <div class="mi" data-hud-panel="tl">Timeline<kbd>T</kbd></div>
+        <div class="msep"></div>
+        <div class="mi" data-hud-w="info">Widget · Info</div>
+        <div class="mi" data-hud-w="params">Widget · Parametri live</div>
+        <div class="mi" data-hud-w="palette">Widget · Palette</div>
+        <div class="mi" data-hud-w="motion">Widget · Movimento</div>
+        <div class="mi" data-hud-w="loop">Widget · Loop</div>
+        <div class="mi" data-hud-all>Mostra / nascondi widget<kbd>I</kbd></div>
+        <div class="msep"></div>
+        <div class="mi" data-hud-zen>Modalità meditazione (solo immagine)<kbd>Z</kbd></div>
+        <div class="mi" data-act="installation">Modalità installazione…</div>
+        <div class="mi" data-act="theater">Teatro (scaletta)</div>
+        <div class="mi" data-act="projection">Finestra proiezione<kbd>P</kbd></div>
+        <div class="msep"></div>
+        <div class="mi mi-accent">Accento
+          <span class="acc-row">
+            <i data-accent="chartreuse" style="--sw:var(--chartreuse)"></i><i data-accent="orange" style="--sw:var(--orange)"></i><i data-accent="violet" style="--sw:var(--violet)"></i><i data-accent="teal" style="--sw:var(--teal)"></i>
+          </span></div>
+        <div class="mi" data-hud-reset>Ripristina layout HUD</div>
+      </div>
+    </div>
+    <div class="menu"><div class="mtitle">Aiuto</div>
+      <div class="mdrop">
+        <div class="mi" data-act="help">Scorciatoie<kbd>?</kbd></div>
+        <div class="mi" data-act="about">Info su Gilgamesh</div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Toolbar -->
+  <div class="toolbar">
+    <button class="tbtn" data-act="hub" data-icon="hub" title="Hub (H)"></button>
+    <span class="tsep"></span>
+    <button class="tbtn" data-act="home" data-icon="home" title="Frame 0 (Home)"></button>
+    <button class="tbtn" data-act="toggle" data-icon="play" id="btnPlay" title="Play / Pausa (Spazio)"></button>
+    <button class="tbtn" data-act="step" data-icon="step" title="Avanza 1 frame (→)"></button>
+    <button class="tbtn" data-act="restart" data-icon="restart" title="Riavvia (R)"></button>
+    <button class="tbtn" data-act="loopToggle" data-icon="loop" id="btnLoop" title="Loop perfetto (L)"></button>
+    <span class="tsep"></span>
+    <button class="tbtn" data-act="undo" data-icon="undo" title="Annulla (⌘Z)"></button>
+    <button class="tbtn" data-act="redo" data-icon="redo" title="Ripeti (⇧⌘Z)"></button>
+    <span class="tsep"></span>
+    <button class="tbtn" data-act="reseed" data-icon="seed" title="Nuovo seed (N)"></button>
+    <button class="tbtn" data-act="randomize" data-icon="dice" title="Randomizza parametri (X)"></button>
+    <span class="tsep"></span>
+    <button class="tbtn" data-act="viewSingle" data-icon="vsingle" data-view="single" title="Viewport singola"></button>
+    <button class="tbtn" data-act="viewFocus" data-icon="vfocus" data-view="focus" title="Principale + 3 varianti"></button>
+    <button class="tbtn" data-act="viewQuad" data-icon="vquad" data-view="quad" title="Griglia 2×2"></button>
+    <span class="tsep"></span>
+    <button class="tbtn" data-act="png" data-icon="camera" title="Snapshot PNG (S)"></button>
+    <button class="tbtn" data-act="exportDlg" data-icon="film" title="Esporta MP4 / WebM / GIF / WebP / APNG / PNG (E)"></button>
+    <button class="tbtn" data-act="rec" data-icon="rec" id="btnRec" title="Registra video live (V)"></button>
+    <span class="tsep"></span>
+    <span class="tlabel">fps</span>
+    <input class="num sm" id="fps" type="number" min="1" max="120" value="30">
+    <span class="tlabel">seed</span>
+    <input class="num" id="seed" type="number" value="1337">
+    <span class="tlabel" title="Risoluzione della catena effetti in anteprima. L'export è sempre al 100%.">qualità fx</span>
+    <select class="sel w90" id="fxQuality" title="Risoluzione della catena effetti in anteprima (export sempre al 100%)">
+      <option value="auto" selected>Auto</option>
+      <option value="1">100%</option>
+      <option value="0.75">75%</option>
+      <option value="0.5">50%</option>
+      <option value="0.33">33%</option>
+    </select>
+    <span class="tflex"></span>
+    <span class="hud-tg">
+      <button class="htg" data-hud-panel="left" style="--tc:var(--chartreuse)" title="Pannello generatori ([)">GEN</button>
+      <button class="htg" data-hud-panel="right" style="--tc:var(--violet)" title="Pannello parametri (])">PAR</button>
+      <button class="htg" data-hud-panel="tl" style="--tc:var(--orange)" title="Timeline (T)">TL</button>
+      <button class="htg" data-hud-all style="--tc:var(--teal)" title="Widget HUD (I)">HUD</button>
+      <button class="medit-btn" data-hud-zen title="Modalità meditazione: solo l'immagine, a schermo pieno (Z · Esc per uscire)">Meditazione</button>
+    </span>
+    <span class="tb-chip" id="tbGen"></span>
+  </div>
+
+  <!-- Workspace -->
+  <main class="work">
+    <aside class="panel left" id="panelLeft">
+      <button class="edge-tab" data-hud-panel="left" title="Riapri pannello generatori ([)"><span>▸ GENERATORI</span></button>
+      <div class="panel-h"><span class="sq" style="--c:var(--chartreuse)"></span>Generatori</div>
+      <div class="genlist sunk" id="genList"></div>
+      <div class="panel-h"><span class="sq" style="--c:var(--teal)"></span>Palette</div>
+      <div class="palbox">
+        <div id="palettes"></div>
+        <div class="pal-foot">
+          <label class="chk"><input type="checkbox" id="invert"><span></span>Inverti palette</label>
+          <button class="btn mini" id="palNew" title="Crea una palette con i tuoi codici esadecimali">+ Nuova</button>
+        </div>
+        <div class="bg-h">Sfondo</div>
+        <div class="bg-row" id="bgRow">
+          <div class="bg-tools">
+            <button class="btn mini" id="bgCustom" title="Scegli un colore qualsiasi">Colore…</button>
+            <input type="color" id="bgPick" value="#000000" tabindex="-1" aria-hidden="true">
+            <button class="btn mini" id="bgDice" title="Sfondo casuale">Varia</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <section class="center">
+      <div class="views" id="views" data-mode="single">
+        <div class="pane main" id="paneMain">
+          <div class="pane-h">
+            <span class="pane-tag">MAIN</span>
+            <div class="ar-menu" id="arMenu">
+              <button class="ar-btn" id="arBtn" title="Proporzioni e dimensione del riquadro"><i class="ar-ico" id="arIco"></i><span id="arLbl">1:1</span><b>▾</b></button>
+              <div class="ar-drop" id="arDrop"></div>
+            </div>
+            <span class="pane-info" id="vpInfo"></span>
+            <span class="hud-dock" id="hudDock"></span>
+            <span class="tflex"></span>
+            <span class="pane-info" id="vpCursor">x — y —</span>
+            <span class="baked-tag hidden" id="bakedTag">LOOP BAKED</span>
+          </div>
+          <div class="pane-vp">
+            <canvas id="cv" width="1080" height="1080"></canvas>
+            <div class="hud-layer" id="hudLayer"></div>
+            <svg class="axis" viewBox="0 0 30 30"><path d="M4 26V8" stroke="#CC3904"/><path d="M4 26h18" stroke="#04CCA3"/><text x="2" y="6">y</text><text x="24" y="28">x</text></svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="panel right" id="panelRight">
+      <button class="edge-tab" data-hud-panel="right" title="Riapri pannello parametri (])"><span>◂ PARAMETRI</span></button>
+      <div class="tabs" id="tabs">
+        <button class="tab on" data-tab="gen">Generatore</button>
+        <button class="tab" data-tab="fx">Post FX <b id="fxCount"></b></button>
+        <button class="tab" data-tab="out">Render</button>
+        <button class="tab" data-tab="teatro">Teatro</button>
+      </div>
+
+      <div class="tabbody scroll" data-tab="gen">
+        <section class="sec">
+          <div class="sec-h"><span class="sq" style="--c:var(--violet)"></span><span id="genName">—</span></div>
+          <div class="sec-b">
+            <select id="preset" class="sel"></select>
+            <div class="row2">
+              <button class="btn" data-act="randomize">Randomizza</button>
+              <button class="btn" data-act="defaults">Default</button>
+            </div>
+            <div class="hint">◆ crea un keyframe al frame corrente · ∿ aggiunge un LFO · doppio clic sullo slider = default</div>
+          </div>
+        </section>
+        <section class="sec">
+          <div class="sec-h"><span class="sq" style="--c:var(--teal)"></span>Parametri<span class="tflex"></span><button class="help-tg" id="helpTg" title="Mostra o nascondi la descrizione di ogni parametro">?</button></div>
+          <div class="sec-b" id="params"></div>
+        </section>
+      </div>
+
+      <div class="tabbody scroll hidden" data-tab="fx">
+        <section class="sec">
+          <div class="sec-h"><span class="sq" style="--c:var(--orange)"></span>Catena effetti</div>
+          <div class="sec-b">
+            <select id="fxAdd" class="sel"></select>
+            <div class="hint">Gli effetti vengono applicati dall'alto verso il basso. Anche i loro parametri sono animabili.</div>
+          </div>
+        </section>
+        <div id="fxList"></div>
+      </div>
+
+      <div class="tabbody scroll hidden" data-tab="out">
+        <section class="sec">
+          <div class="sec-h"><span class="sq" style="--c:var(--orange)"></span>Formato</div>
+          <div class="sec-b">
+            <select id="format" class="sel">
+              <option value="1080x1080">1:1 · 1080×1080</option>
+              <option value="1080x1350">4:5 · 1080×1350</option>
+              <option value="1080x1920">9:16 · 1080×1920</option>
+              <option value="1920x1080">16:9 · 1920×1080</option>
+              <option value="2048x2048">1:1 · 2048×2048</option>
+              <option value="3840x2160">16:9 · 3840×2160</option>
+              <option value="720x720">1:1 · 720×720 (bozza)</option>
+              <option value="custom">Personalizzato…</option>
+            </select>
+            <div class="row2 wh">
+              <label>W<input class="num" id="outW" type="number" min="16" max="8192" value="1080"></label>
+              <label>H<input class="num" id="outH" type="number" min="16" max="8192" value="1080"></label>
+            </div>
+          </div>
+        </section>
+        <section class="sec">
+          <div class="sec-h"><span class="sq" style="--c:var(--chartreuse)"></span>Durata video</div>
+          <div class="sec-b">
+            <div class="frow"><span>Durata del loop</span>
+              <span class="dur2"><input class="num sm2" id="outDurS" type="number" min="0.1" step="0.1" title="Secondi"><i>s</i><input class="num sm2" id="outDurF" type="number" min="2" max="100000" step="1" title="Frame"><i>f</i></span></div>
+            <div class="dur-pre" id="outDurPre">
+              <button class="btn mini" data-sec="3">3s</button><button class="btn mini" data-sec="5">5s</button><button class="btn mini" data-sec="10">10s</button><button class="btn mini" data-sec="15">15s</button><button class="btn mini" data-sec="30">30s</button><button class="btn mini" data-sec="60">60s</button><button class="btn mini" data-sec="120">2min</button>
+            </div>
+            <div class="frow" id="outRepRow" title="Il video ripete il loop: più lungo senza ricalcolare la simulazione"><span>Ripeti il loop</span>
+              <span class="dur2"><input class="num sm2" id="outReps" type="number" min="1" max="500" step="1" value="1"><i>×</i></span></div>
+            <div class="hint" id="outDurHint"></div>
+          </div>
+        </section>
+        <section class="sec">
+          <div class="sec-h"><span class="sq" style="--c:var(--teal)"></span>File di output</div>
+          <div class="sec-b">
+            <div class="frow"><span>Formato file</span>
+              <select id="outFmt" class="sel w140">
+                <option value="mp4">MP4 · video H.264</option>
+                <option value="gif">GIF animata</option>
+                <option value="webp">WebP animata</option>
+                <option value="apng">APNG · PNG animato</option>
+                <option value="webm">WebM · video</option>
+                <option value="sprite">Sprite sheet PNG</option>
+                <option value="png">Sequenza PNG</option>
+              </select></div>
+            <div class="frow" id="outQRow"><span>Qualità</span>
+              <select id="outQ" class="sel w140">
+                <option value="alta">Alta</option>
+                <option value="media">Media</option>
+                <option value="leggera">Leggera</option>
+              </select></div>
+            <div class="frow"><span>Scala</span>
+              <select id="outScale" class="sel w140">
+                <option value="1">100%</option>
+                <option value="0.75">75%</option>
+                <option value="0.5">50%</option>
+                <option value="0.25">25%</option>
+              </select></div>
+            <div class="frow" id="outAlphaRow"><span>Sfondo</span>
+              <label class="chk"><input type="checkbox" id="outAlpha"><span></span>Trasparente</label></div>
+            <div class="hint" id="outHint"></div>
+            <div class="out-btns">
+              <button class="btn primary" data-act="exportDlg">Esporta…</button>
+              <button class="btn" data-act="exportBatch" title="Lo stesso loop in più proporzioni (1:1, 9:16, 16:9…), in un unico .zip">Più proporzioni…</button>
+            </div>
+          </div>
+        </section>
+        <section class="sec">
+          <div class="sec-h"><span class="sq" style="--c:var(--violet)"></span>Varianti</div>
+          <div class="sec-b">
+            <div class="frow"><span>Modo</span>
+              <select id="varMode" class="sel w140">
+                <option value="seed">Solo seed diverso</option>
+                <option value="mutate">Mutazione parametri</option>
+              </select></div>
+            <div class="prow" id="varAmtRow">
+              <div class="phead"><label>Intensità mutazione</label><input class="num" id="varAmtNum" type="number" step="0.01" min="0" max="1" value="0.25"></div>
+              <input class="slider" id="varAmt" type="range" min="0" max="1" step="0.01" value="0.25">
+            </div>
+            <div class="frow"><span>Risoluzione varianti</span>
+              <select id="varRes" class="sel w140">
+                <option value="0.25">25%</option>
+                <option value="0.4" selected>40%</option>
+                <option value="0.6">60%</option>
+              </select></div>
+            <button class="btn" data-act="remixAll">Remix tutte le varianti</button>
+            <div class="hint">Le varianti girano in parallelo alla principale. "Adotta" copia seed (e parametri) nella viewport principale.</div>
+          </div>
+        </section>
+        <section class="sec">
+          <div class="sec-h"><span class="sq" style="--c:var(--chartreuse)"></span>Info render</div>
+          <div class="sec-b infotable" id="renderInfo"></div>
+        </section>
+      </div>
+
+      <!-- Teatro: scaletta di generatori con transizioni + finestra di proiezione -->
+      <div class="tabbody scroll hidden" data-tab="teatro">
+        <section class="sec">
+          <div class="sec-h"><span class="sq" style="--c:var(--violet)"></span>Proiezione</div>
+          <div class="sec-b">
+            <canvas class="th-prev" id="thPrev" width="320" height="180"></canvas>
+            <div class="out-btns">
+              <button class="btn primary" id="thWin">Apri finestra proiezione</button>
+              <button class="btn" id="thWin2" title="Apre la finestra direttamente sull'altro schermo o sul proiettore (il browser chiede il permesso)">Su altro schermo</button>
+            </div>
+            <div class="frow"><span>Adatta immagine</span>
+              <select class="sel w140" id="thFit"><option value="contain">Intera (bande nere)</option><option value="cover">Riempi lo schermo</option></select></div>
+            <div class="hint">La finestra mostra solo il video, con effetti e transizioni. Trascinala sul proiettore e fai doppio clic (o premi F) per lo schermo intero. Qui continui a gestire generatore, parametri ed effetti.</div>
+          </div>
+        </section>
+        <section class="sec">
+          <div class="sec-h"><span class="sq" style="--c:var(--orange)"></span>Scaletta</div>
+          <div class="sec-b">
+            <div class="out-btns">
+              <button class="btn primary" id="thAdd" title="Aggiunge il generatore così com'è ora: parametri, palette, seed, effetti e keyframe">+ Aggiungi l'attuale</button>
+              <button class="btn" id="thSave">Salva…</button>
+              <button class="btn" id="thOpen">Apri…</button>
+            </div>
+            <div class="th-list" id="thList"></div>
+          </div>
+        </section>
+        <section class="sec">
+          <div class="sec-h"><span class="sq" style="--c:var(--chartreuse)"></span>Spettacolo</div>
+          <div class="sec-b">
+            <div class="th-ctl">
+              <button class="btn" id="thPrevItem" title="Precedente">◀◀</button>
+              <button class="btn primary" id="thPlay">▶ Avvia</button>
+              <button class="btn" id="thNext" title="Successivo">▶▶</button>
+            </div>
+            <div class="th-now" id="thNow">Fermo</div>
+            <div class="th-bar"><i id="thBar"></i></div>
+            <label class="chk"><input type="checkbox" id="thLoop" checked><span></span>Ricomincia dalla prima alla fine</label>
+            <label class="chk"><input type="checkbox" id="thHold"><span></span>Avanza solo a mano (ignora le durate)</label>
+          </div>
+        </section>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Timeline -->
+  <section class="timeline" id="timeline">
+    <div class="tl-grip" id="tlGrip" title="Trascina per cambiare l'altezza della timeline · doppio clic = default"></div>
+    <button class="edge-tab" data-hud-panel="tl" title="Riapri timeline (T)"><span>▴ TIMELINE · KEYFRAME</span></button>
+    <div class="tl-head">
+      <div class="tl-read"><span class="k">f</span><span id="tlFrame">0000</span></div>
+      <div class="tl-read"><span class="k">t</span><span id="tlTime">00:00.00</span></div>
+      <span class="tsep"></span>
+      <label class="tl-ctl">Durata<input class="num sm2" id="dur" type="number" min="2" max="100000" value="150"><span class="u" id="durSec">5.0s</span></label>
+      <label class="chk inline"><input type="checkbox" id="loopChk" checked><span></span>Loop</label>
+      <label class="tl-ctl">Metodo
+        <select class="sel w120" id="loopMethod">
+          <option value="auto">Auto</option>
+          <option value="native">Nativo</option>
+          <option value="crossfade">Dissolvenza</option>
+        </select></label>
+      <label class="tl-ctl" title="Frame di sovrapposizione per il metodo dissolvenza">X-fade<input class="num sm" id="xfade" type="number" min="2" max="300" value="24"></label>
+      <label class="tl-ctl" title="Frame simulati prima dell'export (vuoto = automatico)">Pre-roll<input class="num sm2" id="preroll" type="number" min="0" max="100000" placeholder="auto"></label>
+      <button class="btn" data-act="bake" id="btnBake">Anteprima loop</button>
+      <span class="tflex"></span>
+      <div class="tl-bar sunk hidden" id="tlBar"><div class="tl-fill" id="tlFill"></div><span class="tl-txt" id="tlTxt"></span></div>
+      <button class="btn danger hidden" id="btnCancel">Annulla</button>
+      <div class="keyinsp hidden" id="keyInsp">
+        <span class="kd">◆</span><span id="kiName"></span>
+        <label>f<input class="num sm" id="kiFrame" type="number"></label>
+        <label>v<input class="num" id="kiVal" type="number" step="any"></label>
+        <select class="sel w90" id="kiEase"></select>
+        <button class="btn" id="kiDel" title="Elimina key (Canc)">×</button>
+      </div>
+    </div>
+    <div class="tl-tools" id="tlTools">
+      <span class="kt-lbl">KEYFRAME</span>
+      <select class="sel w140" id="kScope" title="Su quali tracce agiscono gli strumenti">
+        <option value="sel">Lane selezionata</option>
+        <option value="all">Tutte le lane</option>
+      </select>
+      <span class="kt-grp" style="--kc:var(--chartreuse)">
+        <button data-kop="prev" title="Vai al keyframe precedente (,)">|◂◆</button>
+        <button data-kop="next" title="Vai al keyframe successivo (.)">◆▸|</button>
+        <button data-kop="add" title="Aggiungi keyframe al playhead (K)">◆+</button>
+      </span>
+      <span class="kt-grp" style="--kc:var(--teal)">
+        <button data-kop="nudgeL" title="Sposta keyframe di −1 frame">◂1</button>
+        <button data-kop="nudgeR" title="Sposta keyframe di +1 frame">1▸</button>
+        <button data-kop="half" title="Comprimi il tempo ×½ (dal frame 0)">×½</button>
+        <button data-kop="double" title="Espandi il tempo ×2 (dal frame 0)">×2</button>
+        <button data-kop="reverse" title="Inverti l'ordine nel tempo">⇄</button>
+        <button data-kop="spread" title="Distribuisci uniformemente sul loop">≡</button>
+        <button data-kop="quant" title="Aggancia alla griglia di N frame">⌗</button>
+        <input class="num sm" id="kQuant" type="number" min="1" max="600" value="5" title="Passo griglia (frame)">
+      </span>
+      <span class="kt-grp" style="--kc:var(--orange)">
+        <button data-kop="flipV" title="Specchia i valori (alto ↔ basso)">⇅</button>
+        <button data-kop="lfoBake" title="Converte l'LFO in keyframe">∿→◆</button>
+        <button data-kop="copy" title="Copia i keyframe">Copia</button>
+        <button data-kop="paste" title="Incolla al playhead">Incolla</button>
+      </span>
+      <select class="sel w90" id="kEaseAll" title="Applica un'interpolazione a tutti i keyframe"><option value="">ease…</option></select>
+      <span class="tflex"></span>
+      <button class="kt-del" data-kop="clear" title="Elimina i keyframe">Elimina</button>
+    </div>
+    <div class="tl-body" id="tlBody"><canvas id="tlCv"></canvas></div>
+  </section>
+
+  <!-- Status bar -->
+  <footer class="statusbar">
+    <span class="led" id="led"></span><span id="stMsg">Pronto.</span>
+    <span class="tflex"></span>
+    <span class="st sunk" id="stGen">—</span>
+    <span class="st sunk" id="stRes">—</span>
+    <span class="st sunk st-kv" title="Effetti attivi">fx <b id="mkFx">0</b></span>
+    <span class="st sunk st-kv" title="Parametri animati">auto <b id="mkAuto">0</b></span>
+    <span class="st sunk" id="stFxQ" title="Risoluzione attuale della catena effetti in anteprima">FX 100% auto</span>
+    <span class="st sunk" id="stFps">0 fps</span>
+    <span class="credit" title="Gilgamesh è un tool di dario">di dario</span>
+  </footer>
+</div>
+
+<!-- Hub -->
+<div class="overlay" id="hub">
+  <div class="win hubwin">
+    <div class="titlebar"><span class="tb-logo"><i></i><i></i><i></i><i></i></span><span class="tb-title">Gilgamesh Hub — scegli un generatore</span><span class="tb-btns"><i data-act="hubClose">×</i></span></div>
+    <div class="hub-head">
+      <canvas class="hub-bg" id="hubBg" width="640" height="200"></canvas>
+      <div class="hub-shade"></div>
+      <div class="hub-logo">Gilgamesh</div>
+      <div class="hub-sub"><span class="hub-tag">Nuova Babilonia Rigenerata</span></div>
+      <span class="tflex"></span>
+      <div class="hub-side">
+        <span class="lang-sw" title="Lingua"><button data-lang="it">IT</button><button data-lang="en">EN</button><button data-lang="de">DE</button></span>
+        <button class="hub-pat" id="hubPat" title="Generatore che anima questa fascia · clic per aprirlo"></button>
+      </div>
+    </div>
+    <div class="ai-banner"><b>⚠ AVVISO</b><span>Questo sito è stato interamente programmato con Claude AI, modello Opus 5.5 di Anthropic.</span></div>
+    <div class="hub-grid" id="hubGrid"></div>
+  </div>
+</div>
+
+<!-- Dialog generico -->
+<div class="overlay" id="dlg">
+  <div class="win dlgwin">
+    <div class="titlebar"><span class="tb-logo"><i></i><i></i><i></i><i></i></span><span class="tb-title" id="dlgTitle">Dialog</span><span class="tb-btns"><i data-act="dlgClose">×</i></span></div>
+    <div class="dlg-body" id="dlgBody"></div>
+    <div class="dlg-foot" id="dlgFoot"></div>
+  </div>
+</div>
+
+<div class="mobile-note" id="mobileNote">
+  <div class="mn-box">
+    <b>GILGAMESH</b>
+    <p>Gilgamesh è pensato per lo schermo di un computer: su un telefono i pannelli non entrano. Aprilo da un portatile o da un desktop per usarlo davvero.</p>
+    <button class="btn primary" id="mobileGo">Prova lo stesso</button>
+  </div>
+</div>
+<script src="js/core.js?v=202612070054"></script>
+<script src="js/i18n-dict.js?v=202612070054"></script>
+<script src="js/i18n.js?v=202612070054"></script>
+<script src="js/zip.js?v=202612070054"></script>
+<script src="js/encoders.js?v=202612070054"></script>
+<script src="js/encoders-extra.js?v=202612070054"></script>
+<script src="js/automation.js?v=202612070054"></script>
+<script src="js/post.js?v=202612070054"></script>
+<script src="js/shape.js?v=202612070054"></script>
+<script src="js/grid.js?v=202612070054"></script>
+<script src="js/ca1d.js?v=202612070054"></script>
+<script src="js/generators/attractor.js?v=202612070054"></script>
+<script src="js/generators/reaction-diffusion.js?v=202612070054"></script>
+<script src="js/generators/cyclic-ca.js?v=202612070054"></script>
+<script src="js/generators/flow-field.js?v=202612070054"></script>
+<script src="js/generators/complex-mod.js?v=202612070054"></script>
+<script src="js/generators/rule-flip.js?v=202612070054"></script>
+<script src="js/generators/totalistic5.js?v=202612070054"></script>
+<script src="js/generators/continuous-ca.js?v=202612070054"></script>
+<script src="js/generators/ulam-growth.js?v=202612070054"></script>
+<script src="js/generators/cluster-ca.js?v=202612070054"></script>
+<script src="js/generators/wave-cells.js?v=202612070054"></script>
+<script src="js/generators/symbolic.js?v=202612070054"></script>
+<script src="js/generators/epicycloid.js?v=202612070054"></script>
+<script src="js/generators/intarsia.js?v=202612070054"></script>
+<script src="js/generators/kuramoto.js?v=202612070054"></script>
+<script src="js/generators/simple-math.js?v=202612070054"></script>
+<script src="js/generators/fractal.js?v=202612070054"></script>
+<script src="js/generators/lenia.js?v=202612070054"></script>
+<script src="js/generators/physarum.js?v=202612070054"></script>
+<script src="js/generators/boids.js?v=202612070054"></script>
+<script src="js/params-guide.js?v=202612070054"></script>
+<script src="js/app.js?v=202612070054"></script>
+<script src="js/hud.js?v=202612070054"></script>
+<script src="js/project.js?v=202612070054"></script>
+<script src="js/installation.js?v=202612070054"></script>
+<script src="js/theater.js?v=202612070054"></script>
+<script src="js/shape-ui.js?v=202612070054"></script>
+</body>
+</html>
