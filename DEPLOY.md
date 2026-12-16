@@ -1,10 +1,15 @@
 # Automatic deploy
 
-Every push to `main` runs `.github/workflows/deploy.yml`, which copies the
-`sito/` folder of this repository to `/home/lorenzo/gilgamesh/sito` on the
-server with `rsync --delete`. The nginx container mounts that folder read-only,
+Every push to `main` runs `.github/workflows/deploy.yml`. It builds the site
+with `tools/build.mjs`, which joins and minifies the scripts and stylesheets of
+`sito/` into `dist/`, and copies `dist/` to `/home/lorenzo/gilgamesh/sito` on
+the server with `rsync --delete`. The nginx container mounts that folder read-only,
 so the new files are live immediately; no container restart is needed.
 You can also start a deploy by hand from the **Actions** tab (Run workflow).
+
+To check the build locally: `npm ci && npm run build`, then serve `dist/`.
+`sito/` still works unbuilt for development. Pull requests run the same
+build in `.github/workflows/build.yml`.
 
 ## One-time setup
 
