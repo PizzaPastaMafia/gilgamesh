@@ -30,8 +30,8 @@ import { fileURLToPath } from 'node:url';
 const { chromium } = createRequire(import.meta.url)('playwright');
 
 const SITE = join(dirname(fileURLToPath(import.meta.url)), '..', 'sito');
-const OUT = join(SITE, 'img', 'hub');
-const SIZE = 200;   // canvas size, same as the old in-browser thumbnails
+const OUT = process.env.OUT || join(SITE, 'img', 'hub');
+const SIZE = +process.env.SIZE || 500; // canvas size: sharp on a ~250 px card at 2x pixel density
 const FPS = +process.env.FPS || 15; // playback rate of the GIF
 const L = +process.env.L || 30;     // frames per loop (2 s at 15 fps)
 const X = +process.env.X || 8;      // cross-fade overlap for generators without a native loop
