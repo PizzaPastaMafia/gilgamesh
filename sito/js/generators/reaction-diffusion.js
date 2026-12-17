@@ -14,6 +14,9 @@
     mode: 'REACTION DIFFUSION MODE',
     description: "Il dio della saggezza, dell’acqua dolce e della magia. Intelligente e misterioso, era il protettore dell’umanità e spesso interveniva per salvare le persone dalle decisioni crudeli degli altri dei. Rappresentava la conoscenza e il potere della creazione.",
     thumbFrames: 140,
+    thumbLoop: 'pingpong', // hub thumbnail: forward and back instead of a cross-fade
+    thumbL: 45,
+    thumbSkip: 3,
     loop: 'crossfade',
 
     params: [

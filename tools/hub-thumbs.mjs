@@ -21,7 +21,9 @@
 
   Each loop is seamless: generators with a native loop are rendered for
   exactly one period, the others get the same cross-fade the app uses for its
-  own loop export.
+  own loop export. A generator can instead set thumbLoop: 'pingpong' to play
+  its loop forward then backward, with thumbL (frames per direction) and
+  thumbSkip (simulation steps per GIF frame, to speed it up).
 */
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
@@ -67,6 +69,9 @@ for (const id of ids) {
   const { frames, still } = await page.evaluate(({ id, S, L, X }) => {
     const g = MJ.generators.find((x) => x.id === id);
     const native = g.loop === 'native';
+    if (!native && g.thumbLoop === 'pingpong') L = g.thumbL || L;
+    const pingpong = !native && g.thumbLoop === 'pingpong';
+    const skip = pingpong ? g.thumbSkip || 1 : 1;
     const c = document.createElement('canvas');
     c.width = c.height = S;
     const ctx = c.getContext('2d');
@@ -80,18 +85,24 @@ for (const id of ids) {
     const st = g.setup(env);
     // native: one full period of pre-roll so trails are settled;
     // simulations: let them develop as long as the old thumbnails did
-    const pre = native ? L : Math.max(0, (g.thumbFrames || 40) - X);
+    const pre = native ? L : pingpong ? g.thumbFrames || 40 : Math.max(0, (g.thumbFrames || 40) - X);
     const out = [], head = [];
     const mix = document.createElement('canvas');
     mix.width = mix.height = S;
     const mctx = mix.getContext('2d');
-    const total = pre + L + (native ? 0 : X);
+    const total = pingpong ? pre + L * skip : pre + L + (native ? 0 : X);
     const small = document.createElement('canvas');
     small.width = small.height = 64;
     for (let i = 0; i < total; i++) {
       env.frame = i; env.time = i / 30; env.phase = (i % L) / L;
       g.draw(env, st);
       if (i < pre) continue;
+      if (pingpong) {
+        if ((i - pre) % skip) continue;
+        if (i === pre) small.getContext('2d').drawImage(c, 0, 0, 64, 64);
+        out.push(c.toDataURL());
+        continue;
+      }
       const j = i - pre;
       if (j === (native ? 0 : X)) small.getContext('2d').drawImage(c, 0, 0, 64, 64); // first frame of the loop
       if (native) { out.push(c.toDataURL()); continue; }
@@ -107,6 +118,8 @@ for (const id of ids) {
         out.push(mix.toDataURL());
       } else out.push(c.toDataURL());
     }
+    // forward then back, without repeating the two turning frames
+    if (pingpong) out.push(...out.slice(1, -1).reverse());
     return { frames: out, still: small.toDataURL() };
   }, { id, S: SIZE, L, X });
 
