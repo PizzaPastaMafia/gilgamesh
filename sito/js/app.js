@@ -29,7 +29,7 @@
   const nextTick = () => new Promise((r) => setTimeout(r, 0));
   /* Le anteprime dell'hub sono GIF pre-renderizzate (tools/hub-thumbs.mjs).
      Il rendering dal vivo (makeThumbs) resta solo come ripiego per i generatori senza GIF. */
-  const THUMB_V = 1; // aumentalo quando rigeneri le anteprime
+  const THUMB_V = 2; // aumentalo quando rigeneri le anteprime
   const thumbQueue = new Set();
   /* le GIF (~30-380 KB l'una) si scaricano solo dopo il load della pagina e solo
      per le schede visibili nella griglia dell'hub: loading="lazy" non basta,
@@ -2590,7 +2590,7 @@
       im.width = im.height = 200; im.alt = ''; im.decoding = 'async';
       // dimensioni anche inline: un browser con il CSS vecchio in cache la mostrerebbe a 200 px fissi
       im.style.cssText = 'width:100%;height:100%;display:block';
-      im.dataset.src = `img/hub/${g.id}.gif?v=${THUMB_V}`;
+      im.dataset.src = `img/hub/${g.id}.webp?v=${THUMB_V}`;
       thumbObserver.observe(im);
       im.addEventListener('error', () => {
         // nessuna GIF pre-renderizzata (generatore nuovo?): ripiego sul rendering dal vivo

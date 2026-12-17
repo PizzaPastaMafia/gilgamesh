@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 /*
   Pre-renders the hub thumbnails: an animated loop for each generator card
-  (sito/img/hub/<generator-id>.gif) and a 64 px still for the generator list
+  (sito/img/hub/<generator-id>.webp) and a 64 px still for the generator list
   in the side panel (sito/img/hub/<generator-id>.png).
 
   The hub used to simulate every generator in the browser at each page load,
   which blocked the main thread for seconds. Run this script whenever a
-  generator's look changes, then commit the GIFs.
+  generator's look changes, then commit the WebP files.
 
     npm install playwright      # once, anywhere on the machine
     node tools/hub-thumbs.mjs   # needs ffmpeg on PATH
@@ -15,7 +15,11 @@
   ONLY=boids,lenia renders just those generators; FPS, L and X override the
   defaults below.
 
-  Each GIF is a seamless loop: generators with a native loop are rendered for
+  Each loop is reduced to one 256-colour palette, as a GIF would be, then
+  stored as lossless animated WebP: the same pixels at about 60% of the GIF
+  size.
+
+  Each loop is seamless: generators with a native loop are rendered for
   exactly one period, the others get the same cross-fade the app uses for its
   own loop export.
 */
@@ -114,13 +118,13 @@ for (const id of ids) {
   execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', join(dir, 'still.png'),
     '-filter_complex', '[0:v]split[a][b];[a]palettegen=max_colors=64[p];[b][p]paletteuse=dither=none',
     '-pix_fmt', 'pal8', join(OUT, `${id}.png`)]);
-  const gif = join(OUT, `${id}.gif`);
+  const out = join(OUT, `${id}.webp`);
   // one palette for the whole loop (the palettes are flat, so this is exact),
-  // no dithering, and only the changed pixels stored in each frame
+  // no dithering, then lossless WebP, which stores only what changes per frame
   execFileSync('ffmpeg', ['-v', 'error', '-y', '-framerate', String(FPS), '-i', join(dir, '%04d.png'),
-    '-filter_complex', '[0:v]split[a][b];[a]palettegen=max_colors=256:stats_mode=full:reserve_transparent=1[p];[b][p]paletteuse=dither=none:diff_mode=rectangle',
-    '-loop', '0', gif]);
-  console.log(`${id.padEnd(24)} ${frames.length} frames  ${(statSync(gif).size / 1024).toFixed(0)} KB`);
+    '-filter_complex', '[0:v]split[a][b];[a]palettegen=max_colors=256:stats_mode=full:reserve_transparent=1[p];[b][p]paletteuse=dither=none',
+    '-c:v', 'libwebp_anim', '-lossless', '1', '-compression_level', '4', '-loop', '0', out]);
+  console.log(`${id.padEnd(24)} ${frames.length} frames  ${(statSync(out).size / 1024).toFixed(0)} KB`);
 }
 
 rmSync(work, { recursive: true, force: true });
