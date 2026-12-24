@@ -122,7 +122,8 @@
     camera: '<rect x="1" y="4" width="12" height="8" fill="currentColor"/><rect x="4" y="2" width="5" height="2" fill="currentColor"/><rect x="5" y="6" width="4" height="4" fill="#241a15"/>',
     film: '<rect x="1.5" y="1.5" width="11" height="11" stroke="currentColor" fill="none"/><rect x="4" y="4" width="6" height="6" fill="currentColor"/><rect x="2" y="3" width="1" height="1" fill="currentColor"/><rect x="2" y="6" width="1" height="1" fill="currentColor"/><rect x="2" y="9" width="1" height="1" fill="currentColor"/><rect x="11" y="3" width="1" height="1" fill="currentColor"/><rect x="11" y="6" width="1" height="1" fill="currentColor"/><rect x="11" y="9" width="1" height="1" fill="currentColor"/>',
     rec: '<circle cx="7" cy="7" r="5" fill="#CC3904" shape-rendering="auto"/>',
-    hub: '<rect x="1" y="1" width="5" height="5" fill="currentColor"/><rect x="8" y="1" width="5" height="5" fill="currentColor"/><rect x="1" y="8" width="5" height="5" fill="currentColor"/><rect x="8" y="8" width="5" height="5" fill="currentColor"/>',
+    zoomin: '<circle cx="5.5" cy="5.5" r="4" stroke="currentColor" stroke-width="1.5" fill="none" shape-rendering="auto"/><path d="M8.5 8.5L13 13" stroke="currentColor" stroke-width="2" shape-rendering="auto"/><path d="M3.5 5.5h4M5.5 3.5v4" stroke="currentColor"/>',
+    zoomout: '<circle cx="5.5" cy="5.5" r="4" stroke="currentColor" stroke-width="1.5" fill="none" shape-rendering="auto"/><path d="M8.5 8.5L13 13" stroke="currentColor" stroke-width="2" shape-rendering="auto"/><path d="M3.5 5.5h4" stroke="currentColor"/>',
     undo: '<path d="M5 4H9a3.5 3.5 0 0 1 0 7H4" stroke="currentColor" stroke-width="1.6" fill="none"/><polygon points="1,4 5,1 5,7" fill="currentColor"/>',
     redo: '<path d="M9 4H5a3.5 3.5 0 0 0 0 7h5" stroke="currentColor" stroke-width="1.6" fill="none"/><polygon points="13,4 9,1 9,7" fill="currentColor"/>',
     vsingle: '<rect x="1.5" y="1.5" width="11" height="11" stroke="currentColor" fill="none"/>',
@@ -858,7 +859,6 @@
     $$('.gitem').forEach((it) => it.classList.toggle('on', it.dataset.id === g.id));
     $$('#menuGens .mi[data-gen]').forEach((it) => it.classList.toggle('on', it.dataset.gen === g.id));
     $('#genName').textContent = g.name;
-    $('#tbGen').textContent = g.category;
     resetAll(true);
     if (app.view !== 'single') remixAll();
     setPlaying(true);
@@ -1196,49 +1196,65 @@
   }
 
   /* ============================================================ viewports */
-  const layout = { mainFit: 1 };
-  try { Object.assign(layout, JSON.parse(localStorage.getItem('metamov.layout.v1') || '{}')); } catch (e) { /* layout salvato illeggibile: default */ }
+  // zoom: null = adatta allo spazio disponibile, altrimenti pixel a schermo per pixel del file (1 = 100%)
+  // panX/panY: spostamento dal centro, in pixel a schermo
+  // lock: nel menu proporzioni, larghezza e altezza in pixel cambiano insieme
+  const layout = { zoom: null, panX: 0, panY: 0, lock: false };
+  try {
+    const saved = JSON.parse(localStorage.getItem('metamov.layout.v1') || '{}');
+    const z = +saved.zoom;
+    layout.lock = saved.lock === true;
+    if (z > 0) layout.zoom = Math.max(0.05, Math.min(8, z));
+  } catch (e) { /* layout salvato illeggibile: default */ }
   const allViews = () => [app.main, ...app.variants];
 
   function fitView(v) {
     const vp = v.display.parentElement;
     if (!vp || !vp.clientWidth || !v.w) return;
     const fit = Math.min((vp.clientWidth - 24) / v.w, (vp.clientHeight - 24) / v.h);
-    v.fitScale = fit;
-    // la viewport principale può essere rimpicciolita a mano (proporzioni del formato bloccate)
-    const s = v === app.main && app.view === 'single' ? fit * layout.mainFit : fit;
-    v.viewScale = Math.max(0.01, s);
+    v.fitScale = Math.max(0.01, fit);
+    // in meditazione e in installazione si vede sempre l'immagine intera
+    const zoomed = v === app.main && layout.zoom && !$('#app').classList.contains('zen');
+    v.viewScale = zoomed ? layout.zoom : v.fitScale;
     const cw = Math.max(1, Math.floor(v.w * v.viewScale)), ch = Math.max(1, Math.floor(v.h * v.viewScale));
     v.display.style.width = cw + 'px';
     v.display.style.height = ch + 'px';
+    if (v !== app.main) return;
+    // ci si sposta solo lungo i lati che escono dalla viewport
+    const mx = Math.max(0, (cw + 24 - vp.clientWidth) / 2), my = Math.max(0, (ch + 24 - vp.clientHeight) / 2);
+    if (zoomed) {
+      layout.panX = Math.max(-mx, Math.min(mx, layout.panX));
+      layout.panY = Math.max(-my, Math.min(my, layout.panY));
+    }
+    v.display.style.translate = zoomed ? `${layout.panX}px ${layout.panY}px` : '';
+    v.display.classList.toggle('pan', !!zoomed && (mx > 0 || my > 0));
   }
   function fitAll() {
     fitView(app.main);
-    const m = app.main;
-    $('#vpInfo').textContent = `${app.w}×${app.h} · ${Math.round((m.viewScale || 1) * Math.min(1, m.w / app.w) * 100)}%${layout.mainFit < 1 && app.view === 'single' ? ' · ridotto' : ''}`;
     $('#stRes').textContent = `${app.w}×${app.h}`;
     if (app.view !== 'single') app.variants.forEach(fitView);
     syncAspectUI();
+    syncZoomUI();
   }
   new ResizeObserver(() => fitAll()).observe($('#views'));
 
   /* ------------------------------------------- layout ridimensionabile
-     - menu "proporzioni" nella testata della viewport principale: sceglie il
-       rapporto del riquadro (e quindi del file in uscita, a parità di lato
-       corto) e la dimensione del riquadro rispetto allo spazio disponibile.
+     - menu "proporzioni" nella toolbar: sceglie il rapporto del riquadro (e
+       quindi del file in uscita, a parità di lato corto) tra quelli pronti o
+       scritto a mano, oppure le dimensioni esatte in pixel.
+     - zoom della viewport principale: pulsanti nella toolbar, tasti + e −,
+       ctrl/⌘ + rotella; quando l'immagine esce dal riquadro si trascina.
      I bordi trascinabili di pannelli e timeline stanno in hud.js. */
   const LAYOUT_KEY = 'metamov.layout.v1';
-  function saveLayout() { try { localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout)); } catch (e) { /* storage pieno o bloccato */ } }
+  function saveLayout() { try { localStorage.setItem(LAYOUT_KEY, JSON.stringify({ zoom: layout.zoom, lock: layout.lock })); } catch (e) { /* storage pieno o bloccato */ } }
 
   const RATIOS = [
     [1, 1, 'Quadrato'], [4, 5, 'Ritratto social'], [3, 4, 'Ritratto'], [2, 3, 'Foto verticale'], [9, 16, 'Storie · verticale'],
     [16, 9, 'Video · orizzontale'], [3, 2, 'Foto'], [4, 3, 'Classico'], [2, 1, 'Panoramico'], [21, 9, 'Cinema'],
   ];
-  const FITS = [[1, 'Adatta'], [0.75, '75%'], [0.5, '50%'], [0.33, '33%']];
   const gcd = (a, b) => (b ? gcd(b, a % b) : a);
   const ratioOf = (w, h) => RATIOS.find(([a, b]) => Math.abs(w / h - a / b) < 0.006);
-  function sizeFor(a, b) {
-    const short = Math.min(app.w, app.h);
+  function sizeFor(a, b, short = Math.min(app.w, app.h)) {
     let w, h;
     if (a >= b) { h = short; w = Math.round((short * a) / b); } else { w = short; h = Math.round((short * b) / a); }
     const k = Math.min(1, 8192 / Math.max(w, h));
@@ -1250,14 +1266,95 @@
     node.style.width = Math.max(3, Math.round(a * k)) + 'px';
     node.style.height = Math.max(3, Math.round(b * k)) + 'px';
   }
+  // ultimo rapporto scelto, con il lato corto da cui è partito: uno molto allungato può
+  // ridurlo (limite di 8192 px) e senza questo il rapporto successivo resterebbe piccolo
+  let ratioFrom = null;
+  // rapporto tenuto dal lucchetto dei pixel; il lato calcolato è pari, come per le proporzioni
+  let lockRatio = 1;
+  const even = (n) => Math.max(16, 2 * Math.round(n / 2));
+  const lockedH = (w) => even(w / lockRatio);
+  const lockedW = (h) => even(h * lockRatio);
   function syncAspectUI() {
     const r = ratioOf(app.w, app.h);
     const g = gcd(app.w, app.h);
-    const free = `${app.w / g}:${app.h / g}`;
+    // un rapporto scritto a mano resta com'è stato scritto (2.39:1, non 43:18)
+    const typed = !r && ratioFrom && ratioFrom.w === app.w && ratioFrom.h === app.h ? ratioFrom : null;
+    const free = typed ? `${typed.a}:${typed.b}` : `${app.w / g}:${app.h / g}`;
     $('#arLbl').textContent = r ? `${r[0]}:${r[1]}` : free.length < 8 ? free : (app.w / app.h).toFixed(2) + ':1';
     icoStyle($('#arIco'), app.w, app.h, 11);
     $$('#arDrop .ar-it').forEach((it) => it.classList.toggle('on', !!r && it.dataset.r === `${r[0]}:${r[1]}`));
-    $$('#arDrop .ar-s').forEach((it) => it.classList.toggle('on', Math.abs(+it.dataset.f - layout.mainFit) < 0.01));
+    // i campi seguono il formato attuale, tranne mentre ci si scrive
+    if (!$('#arDrop').contains(document.activeElement)) {
+      const [a, b] = r || (typed ? [typed.a, typed.b] : free.length < 8 ? [app.w / g, app.h / g] : [+(app.w / app.h).toFixed(2), 1]);
+      $('#arRW').value = a; $('#arRH').value = b;
+      $('#arPW').value = app.w; $('#arPH').value = app.h;
+      // il lucchetto tiene il rapporto esatto se il formato ne è solo l'arrotondamento
+      const fits = (q) => even(app.w / q) === app.h || even(app.h * q) === app.w;
+      if (!fits(lockRatio)) lockRatio = fits(a / b) ? a / b : app.w / app.h;
+    }
+  }
+  function applyRatio(a, b) {
+    const same = ratioFrom && ratioFrom.w === app.w && ratioFrom.h === app.h;
+    const short = same ? ratioFrom.short : Math.min(app.w, app.h);
+    const [w, h] = sizeFor(a, b, short);
+    if (w !== app.w || h !== app.h) setSize(w, h);
+    ratioFrom = { w: app.w, h: app.h, a, b, short };
+    syncAspectUI();
+    status(`Proporzioni ${a}:${b} · ${app.w}×${app.h}`);
+  }
+
+  const ZOOMS = [0.05, 0.1, 0.25, 0.33, 0.5, 0.67, 0.75, 1, 1.5, 2, 3, 4, 6, 8];
+  function syncZoomUI() {
+    const z = app.main.viewScale || 1;
+    $('#zoomLbl').textContent = Math.round(z * 100) + '%';
+    $('#zoomLbl').classList.toggle('on', !layout.zoom);
+    $('#btnZoomOut').disabled = z <= ZOOMS[0] + 1e-3;
+    $('#btnZoomIn').disabled = z >= ZOOMS[ZOOMS.length - 1] - 1e-3;
+  }
+  // at: punto dello schermo che deve restare fermo (default: centro della viewport)
+  function setZoom(z, at) {
+    if ($('#app').classList.contains('zen')) return;
+    const m = app.main, old = m.viewScale || 1;
+    if (!layout.zoom) layout.panX = layout.panY = 0;
+    if (z) {
+      z = Math.max(ZOOMS[0], Math.min(ZOOMS[ZOOMS.length - 1], z));
+      const r = m.display.parentElement.getBoundingClientRect();
+      const dx = at ? at.x - r.left - r.width / 2 : 0, dy = at ? at.y - r.top - r.height / 2 : 0;
+      layout.panX = dx - ((dx - layout.panX) * z) / old;
+      layout.panY = dy - ((dy - layout.panY) * z) / old;
+    }
+    layout.zoom = z || null;
+    fitAll();
+    saveLayout();
+  }
+  function stepZoom(dir) {
+    const z = app.main.viewScale || 1;
+    const next = dir > 0 ? ZOOMS.find((v) => v > z * 1.02) : ZOOMS.findLast((v) => v < z * 0.98);
+    if (next) setZoom(next);
+  }
+  {
+    const cv = $('#cv');
+    cv.parentElement.addEventListener('wheel', (e) => {
+      if (!e.ctrlKey && !e.metaKey) return;
+      e.preventDefault();
+      const px = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+      setZoom((app.main.viewScale || 1) * Math.exp(-Math.max(-60, Math.min(60, px)) * 0.006), { x: e.clientX, y: e.clientY });
+    }, { passive: false });
+    let d = null;
+    cv.addEventListener('pointerdown', (e) => {
+      if (e.button || !cv.classList.contains('pan')) return;
+      cv.setPointerCapture(e.pointerId);
+      d = { x: e.clientX - layout.panX, y: e.clientY - layout.panY };
+      cv.classList.add('panning');
+    });
+    cv.addEventListener('pointermove', (e) => {
+      if (!d) return;
+      layout.panX = e.clientX - d.x; layout.panY = e.clientY - d.y;
+      fitView(app.main);
+    });
+    const end = () => { d = null; cv.classList.remove('panning'); };
+    cv.addEventListener('pointerup', end);
+    cv.addEventListener('pointercancel', end);
   }
   {
     const menu = $('#arMenu'), drop = $('#arDrop');
@@ -1273,29 +1370,70 @@
       it.append(box, el('span', '', `${a}:${b}`));
       it.title = desc;
       it.addEventListener('click', () => {
-        const [w, h] = sizeFor(a, b);
-        menu.classList.remove('open');
-        if (w === app.w && h === app.h) return;
-        setSize(w, h);
-        status(`Proporzioni ${a}:${b} · ${w}×${h}`);
+        close();
+        applyRatio(a, b);
       });
       grid.append(it);
     }
-    drop.append(grid, el('div', 'ar-h', 'Dimensione riquadro'));
-    const sz = el('div', 'ar-sz');
-    for (const [f, label] of FITS) {
-      const b_ = el('div', 'ar-s', label);
-      b_.dataset.f = f;
-      b_.addEventListener('click', () => { layout.mainFit = f; fitAll(); saveLayout(); menu.classList.remove('open'); });
-      sz.append(b_);
+    drop.append(grid);
+    // riga con due campi e OK: Invio in un campo vale come OK
+    const pair = (title, sep, ids, attrs, error, apply) => {
+      const row = el('form', 'ar-row');
+      row.noValidate = true;
+      const [a, b] = ids.map((id, i) => {
+        const n = el('input', 'num');
+        n.id = id; n.type = 'number';
+        n.setAttribute('aria-label', i ? 'Altezza' : 'Larghezza');
+        Object.assign(n, attrs);
+        n.addEventListener('focus', () => n.select());
+        return n;
+      });
+      const ok = el('button', 'btn mini', 'OK');
+      row.append(el('span', 'ar-row-t', title), a, el('span', 'ar-x', sep), b, ok);
+      row.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const bad = [a, b].find((n) => !(+n.value >= +n.min && +n.value > 0 && +n.value <= +n.max));
+        if (bad) { bad.focus(); status(error, 'busy'); return; }
+        const v = [+a.value, +b.value]; // prima di close(), che rimette i valori attuali
+        close();
+        apply(...v);
+      });
+      drop.append(row);
+      return [a, b, row];
+    };
+    drop.append(el('div', 'ar-h', 'Personalizzato'));
+    pair('Rapporto', ':', ['arRW', 'arRH'], { min: 0, max: 10000, step: 'any' }, 'Rapporto non valido: servono due numeri maggiori di zero.', applyRatio);
+    const [pw, ph, pxRow] = pair('Pixel', '×', ['arPW', 'arPH'], { min: 16, max: 8192, step: 1 }, 'Dimensioni non valide: da 16 a 8192 pixel per lato.', (w, h) => {
+      if ((w | 0) !== app.w || (h | 0) !== app.h) setSize(w, h);
+      status(`Dimensioni ${app.w}×${app.h}`);
+    });
+    const lk = el('button', 'ar-lock');
+    lk.type = 'button';
+    lk.title = 'Blocca il rapporto: cambiando un lato, l\'altro si adatta';
+    const syncLock = () => {
+      lk.innerHTML = layout.lock ? ICON_LOCK : ICON_UNLOCK;
+      lk.classList.toggle('on', layout.lock);
+      lk.setAttribute('aria-pressed', layout.lock);
+    };
+    lk.addEventListener('click', () => {
+      layout.lock = !layout.lock;
+      if (layout.lock && +pw.value > 0 && +ph.value > 0 && (+pw.value !== app.w || +ph.value !== app.h)) lockRatio = pw.value / ph.value;
+      syncLock();
+      saveLayout();
+    });
+    $('.ar-x', pxRow).replaceWith(lk);
+    pw.addEventListener('input', () => { if (layout.lock && +pw.value > 0) ph.value = lockedH(+pw.value); });
+    ph.addEventListener('input', () => { if (layout.lock && +ph.value > 0) pw.value = lockedW(+ph.value); });
+    syncLock();
+    drop.append(el('div', 'ar-note', 'Proporzioni e pixel cambiano anche il file in uscita. Con un rapporto il lato corto resta uguale.'));
+    function close() {
+      if (drop.contains(document.activeElement)) document.activeElement.blur();
+      menu.classList.remove('open');
+      syncAspectUI(); // scarta i valori scritti e non confermati
     }
-    drop.append(sz, el('div', 'ar-note', 'Le proporzioni cambiano anche il file in uscita (il lato corto resta uguale). Risoluzione esatta nella scheda Render.'));
-    $('#arBtn').addEventListener('click', (e) => { e.stopPropagation(); menu.classList.toggle('open'); });
-    drop.addEventListener('click', (e) => e.stopPropagation());
-    document.addEventListener('click', () => menu.classList.remove('open'));
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') menu.classList.remove('open'); });
-    // valori della vecchia maniglia libera: si torna allo scatto più vicino
-    layout.mainFit = FITS.reduce((p, [f]) => (Math.abs(f - layout.mainFit) < Math.abs(p - layout.mainFit) ? f : p), 1);
+    $('#arBtn').addEventListener('click', () => { if (menu.classList.contains('open')) close(); else menu.classList.add('open'); });
+    document.addEventListener('mousedown', (e) => { if (menu.classList.contains('open') && !menu.contains(e.target)) close(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.classList.contains('open')) close(); });
   }
   function makeVariants() {
     const views = $('#views');
@@ -1634,7 +1772,7 @@
     if (app.baked) { dropBake(); status('Anteprima loop disattivata.'); return; }
     if (app.busy) return;
     const m = app.main;
-    const cw = Math.max(64, Math.round(parseFloat(m.display.style.width) * (devicePixelRatio || 1)));
+    const cw = Math.max(64, Math.round(m.w * m.fitScale * (devicePixelRatio || 1)));
     const sc = Math.min(1, Math.min(720, cw) / m.w);
     const bw = Math.max(16, Math.round(m.w * sc)), bh = Math.max(16, Math.round(m.h * sc));
     const small = document.createElement('canvas');
@@ -2739,7 +2877,8 @@
     ['R', 'Riavvia simulazione'], ['L', 'Loop on / off'], ['B', 'Anteprima loop (bake)'],
     ['N', 'Nuovo seed'], ['X', 'Randomizza parametri'], ['M', 'Remix varianti'], ['Q', 'Cambia layout viewport'],
     ['S', 'Snapshot PNG'], ['E', 'Esporta sequenza'], ['V', 'Registra video live'],
-    ['H', 'Hub generatori'], ['F', 'Adatta viewport'], ['1–9', 'Seleziona generatore'],
+    ['H', 'Hub generatori'], ['F', 'Adatta viewport'],
+    ['+  −', 'Zoom della viewport · anche ctrl/⌘ + rotella, poi trascina per spostarti'], ['1–9', 'Seleziona generatore'],
     ['Canc', 'Elimina keyframe selezionato'], ['◆ / Shift+◆', 'Keyframe / rimuovi tutti'],
     ['Doppio clic', 'Slider → default · Lane → nuovo keyframe'],
     ['[  ]', 'Apri / chiudi pannello generatori / parametri'],
@@ -2794,7 +2933,9 @@
     hub: openHub,
     hubClose: closeHub,
     dlgClose: closeDialog,
-    fit: fitAll,
+    fit: () => setZoom(null),
+    zoomIn: () => stepZoom(1),
+    zoomOut: () => stepZoom(-1),
     viewSingle: () => setView('single'),
     viewFocus: () => setView('focus'),
     viewQuad: () => setView('quad'),
@@ -2869,7 +3010,7 @@
     const map = {
       ' ': 'toggle', ArrowRight: 'step', ArrowLeft: 'back', Home: 'home',
       r: 'restart', n: 'reseed', x: 'randomize', s: 'png', e: 'exportDlg', v: 'rec',
-      h: 'hub', f: 'fit', '?': 'help', l: 'loopToggle', b: 'bake', q: 'viewCycle', m: 'remixAll',
+      h: 'hub', f: 'fit', '+': 'zoomIn', '=': 'zoomIn', '-': 'zoomOut', '?': 'help', l: 'loopToggle', b: 'bake', q: 'viewCycle', m: 'remixAll',
       ',': 'kPrev', '.': 'kNext', k: 'kAdd', p: 'projection',
     };
     const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;

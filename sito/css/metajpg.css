@@ -62,7 +62,7 @@ button, input, select { font: inherit; color: inherit; }
 
 /* readout / intestazioni: font base in maiuscolo */
 .dot, .num, .sec-h, .panel-h, .tab, .pane-tag, .mode-label, .hub-logo,
-.tl-read, .st, .tb-name, .card h3, .fx-name, .big, .dotnum, .mode-kv b, .tb-chip, .baked-tag, .pgroup {
+.tl-read, .st, .tb-name, .card h3, .fx-name, .big, .dotnum, .mode-kv b, .baked-tag, .pgroup {
   font-family: var(--dot); text-transform: uppercase;
   font-weight: 400;
 }
@@ -159,7 +159,6 @@ button, input, select { font: inherit; color: inherit; }
 @keyframes blink { 50% { opacity: .35; } }
 .tsep { width: 2px; height: 22px; margin: 0 5px; border-left: 1px solid var(--lo); border-right: 1px solid var(--hi2); flex: none; }
 .tlabel { color: var(--dim); margin: 0 3px 0 6px; }
-.tb-chip { padding: 2px 8px; background: var(--ink); color: var(--olive); font-size: 14px; border: 1px solid var(--lo); }
 
 /* ---------- inputs ---------- */
 .num {
@@ -285,6 +284,9 @@ input[type=range].slider::-moz-range-thumb { width: 9px; height: 16px; border-ra
   box-shadow: 0 0 0 1px var(--accent), 0 0 0 4px #000, 8px 8px 0 4px var(--hud-shadow);
 }
 .pane.main canvas { cursor: crosshair; }
+.pane.main .pane-vp canvas { flex: none; }
+.pane.main canvas.pan { cursor: grab; touch-action: none; }
+.pane.main canvas.panning { cursor: grabbing; }
 .pane.var .pane-vp canvas { cursor: pointer; }
 .pane.var:hover .pane-vp canvas { box-shadow: 0 0 0 1px var(--chartreuse), 0 0 0 4px #000; }
 .axis { position: absolute; left: 8px; bottom: 8px; width: 30px; height: 30px; stroke-width: 1.5; fill: none; }
@@ -499,8 +501,8 @@ input[type=range].slider::-moz-range-thumb { width: 9px; height: 16px; border-ra
 #app.zen .work { --lw: 0px; --rw: 0px; --gw: 0px; padding: 0; gap: 0; }
 #app.zen .split, #app.zen #panelLeft, #app.zen #panelRight, #app.zen .mode-row, #app.zen .pane.main > .pane-h { display: none; }
 
-/* pulsanti HUD in toolbar */
-.hud-tg { display: flex; gap: 2px; margin-right: 8px; }
+/* pulsanti HUD (testata della viewport) e meditazione (toolbar) */
+.hud-tg { display: flex; gap: 2px; }
 .htg {
   font-family: var(--dot); text-transform: uppercase; font-weight: 400; font-size: 13px; letter-spacing: .5px;
   padding: 0 7px; height: 22px; cursor: pointer;
@@ -521,7 +523,6 @@ input[type=range].slider::-moz-range-thumb { width: 9px; height: 16px; border-ra
 #stRes { background: var(--teal); color: var(--ink); border-color: var(--teal); }
 #stFps { background: var(--chartreuse); color: var(--ink); border-color: var(--chartreuse); }
 .statusbar { background: var(--brown); }
-.tb-chip { background: var(--olive); color: var(--ink); border-color: var(--olive); }
 .mode-kv:nth-child(1) b { color: var(--chartreuse); }
 .mode-kv:nth-child(2) b { color: var(--orange); }
 .mode-kv:nth-child(3) b { color: var(--teal); }
@@ -664,10 +665,10 @@ input[type=range].slider::-moz-range-thumb { width: 9px; height: 16px; border-ra
 .hw-name { max-width: 170px; white-space: normal; overflow: visible; margin: 2px 0 6px; }
 .card h3 { overflow-wrap: anywhere; }
 
-/* ---------- menu proporzioni del riquadro generatore ---------- */
+/* ---------- menu proporzioni e zoom (toolbar) ---------- */
 .ar-menu { position: relative; flex: none; }
 .ar-btn {
-  display: flex; align-items: center; gap: 6px; height: 19px; padding: 0 7px; cursor: pointer;
+  display: flex; align-items: center; gap: 6px; height: 24px; padding: 0 8px; cursor: pointer;
   font-family: var(--ui); font-size: 12px; text-transform: uppercase; letter-spacing: .5px;
   background: var(--ink); color: var(--chartreuse); border: 1px solid var(--chartreuse);
 }
@@ -691,11 +692,23 @@ input[type=range].slider::-moz-range-thumb { width: 9px; height: 16px; border-ra
 .ar-it span { font-family: var(--ui); font-size: 12px; }
 .ar-it:hover { background: var(--accent); color: var(--accent-ink); }
 .ar-it.on { color: var(--chartreuse); border-color: var(--chartreuse); background: #1b1310; }
-.ar-sz { display: flex; gap: 2px; padding: 0 0 2px; }
-.ar-sz .ar-s { flex: 1; text-align: center; padding: 3px 0; cursor: pointer; color: var(--dim); border: 1px solid transparent; font-size: 12px; }
-.ar-sz .ar-s:hover { background: var(--accent); color: var(--accent-ink); }
-.ar-sz .ar-s.on { color: var(--chartreuse); border-color: var(--chartreuse); background: #1b1310; }
+.ar-row { display: flex; align-items: center; gap: 5px; padding: 2px 8px; margin: 0; }
+.ar-row-t { width: 62px; flex: none; font-size: 12px; color: var(--dim); }
+.ar-row .num { flex: 1; width: 0; min-width: 0; }
+.ar-x { width: 20px; flex: none; text-align: center; color: var(--mute); }
+.ar-row .btn { height: 22px; }
+.ar-lock { width: 20px; height: 22px; flex: none; padding: 0; display: grid; place-items: center; cursor: pointer; background: var(--ink); color: var(--mute); border: 1px solid var(--lo); }
+.ar-lock svg { width: 11px; height: 11px; }
+.ar-lock:hover { color: var(--text); }
+.ar-lock.on { background: var(--chartreuse); color: var(--ink); border-color: var(--chartreuse); }
 .ar-note { font-size: 11px; color: var(--mute); padding: 4px 8px 4px; line-height: 1.4; }
+.zoom-lbl {
+  width: 48px; height: 24px; padding: 0; cursor: pointer; text-align: center; font-size: 13px; font-variant-numeric: tabular-nums;
+  background: var(--ink); color: var(--text); border: 1px solid var(--lo);
+}
+.zoom-lbl.on { color: var(--teal); }
+.zoom-lbl:hover { color: var(--chartreuse); }
+.toolbar .tbtn:disabled { opacity: .4; pointer-events: none; }
 
 /* ---------- bordi trascinabili di pannelli e timeline ---------- */
 .split { position: relative; z-index: 6; touch-action: none; user-select: none; background: var(--bg); outline: 0; }
