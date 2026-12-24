@@ -1830,7 +1830,7 @@
       }
     }
     if (fmt === 'webm') showProgress(true);
-    else status('Finalizzo il file…', 'busy');
+    else status('Finalizzo il file…', 'info');
     app.busy = true;
     try {
       const blob = await enc.finish();
@@ -1987,7 +1987,7 @@
     app.rec = rec;
     $('#btnRec').classList.add('rec-on');
     setPlaying(true);
-    status('● Registrazione in tempo reale… (V per fermare)', 'busy');
+    status('● Registrazione in tempo reale… (V per fermare)', 'info');
   }
 
   /* ============================================================== timeline */
@@ -2490,9 +2490,13 @@
   });
 
   /* ================================================================ status */
-  // nella barra compaiono solo gli avvisi ('busy'); ogni altro messaggio li cancella
+  // nella barra compaiono solo gli errori ('busy', con la cornice rossa che lampeggia)
+  // e le operazioni in corso ('info'); ogni altro messaggio li cancella
   function status(msg, mode) {
-    $('#stMsg').textContent = mode === 'busy' ? msg : '';
+    const e = $('#stMsg');
+    e.classList.remove('alert');
+    e.textContent = mode === 'busy' || mode === 'info' ? msg : '';
+    if (mode === 'busy') { void e.offsetWidth; e.classList.add('alert'); } // il reflow fa ripartire il lampeggio
   }
   function updateTitle() {
     if (!app.gen) return;
