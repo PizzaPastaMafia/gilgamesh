@@ -174,10 +174,9 @@ body.idle .hint{opacity:0}
       const other = det.screens.find((s) => s !== det.currentScreen) || det.currentScreen;
       if (T.win && !T.win.closed) T.win.close();
       const w = openWin(`popup,left=${other.availLeft},top=${other.availTop},width=${other.availWidth},height=${other.availHeight}`);
-      if (w && other === det.currentScreen) A.status('Non trovo un secondo schermo: la finestra si è aperta su questo.');
+      if (w && other === det.currentScreen) A.status('Non trovo un secondo schermo: la finestra si è aperta su questo.', 'busy');
     } catch (e) {
-      openWin();
-      A.status('Apertura automatica sull\'altro schermo non disponibile: trascina la finestra sul proiettore.');
+      if (openWin()) A.status('Apertura automatica sull\'altro schermo non disponibile: trascina la finestra sul proiettore.', 'busy');
     }
   }
 
@@ -243,9 +242,11 @@ body.idle .hint{opacity:0}
     if (!it) return;
     const from = withTrans && out.width > 16 ? freeze() : null;
     MJ.project.history.lock = true;
+    let ok = true;
     try {
       MJ.project.applyState(it.state);
     } catch (e) {
+      ok = false;
       console.error(e);
       A.status(`Voce ${i + 1} non caricabile: ${e.message}`, 'busy');
     }
@@ -262,9 +263,10 @@ body.idle .hint{opacity:0}
       }
       T.trans = tr;
     } else T.trans = null;
-    A.setPlaying(true);
+    A.setPlaying(true, true);
     renderList();
     uiNow();
+    return ok;
   }
 
   function next(dir = 1) {
@@ -280,9 +282,9 @@ body.idle .hint{opacity:0}
     if (app.busy) return;
     A.dropBake();
     T.playing = true;
-    show(i == null ? Math.max(0, T.cur >= 0 && T.cur < T.queue.length ? T.cur : 0) : i);
+    const ok = show(i == null ? Math.max(0, T.cur >= 0 && T.cur < T.queue.length ? T.cur : 0) : i);
     $('#thPlay').textContent = '■ Ferma';
-    A.status('Spettacolo avviato. Il generatore in scena si può modificare dall\'HUD.');
+    if (ok) A.status('Spettacolo avviato. Il generatore in scena si può modificare dall\'HUD.');
   }
 
   function stop() {
