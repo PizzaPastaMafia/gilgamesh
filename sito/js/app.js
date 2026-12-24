@@ -2588,7 +2588,6 @@
   function buildGenList() {
     const list = $('#genList');
     const menu = $('#menuGens');
-    const sep = $('#menuGensSep');
     list.innerHTML = '';
     const cats = [...new Set(MJ.generators.map((g) => g.category))];
     let n = 0;
@@ -2616,7 +2615,7 @@
         const mi = el('div', 'mi', `${g.name}<kbd>${++n}</kbd>`);
         mi.dataset.gen = g.id;
         mi.addEventListener('click', () => { closeMenus(); loadGen(g.id); });
-        menu.insertBefore(mi, sep);
+        menu.append(mi);
       }
     }
   }
@@ -2832,7 +2831,20 @@
 
   /* ================================================================= menus */
   const menus = $$('.menu');
-  const closeMenus = () => menus.forEach((m) => m.classList.remove('open'));
+  const subs = $$('.msub');
+  const closeMenus = () => [...menus, ...subs].forEach((m) => m.classList.remove('open'));
+  // sottomenu: si apre al passaggio del mouse, o con un clic / tocco sulla voce
+  subs.forEach((s) => {
+    const open = () => {
+      s.classList.add('open');
+      // non oltre il bordo inferiore della finestra: il resto scorre
+      const d = $('.msub-drop', s);
+      d.style.maxHeight = `${Math.max(120, innerHeight - d.getBoundingClientRect().top - 8)}px`;
+    };
+    s.addEventListener('mouseenter', open);
+    s.addEventListener('mouseleave', () => s.classList.remove('open'));
+    s.firstElementChild.addEventListener('click', open);
+  });
   menus.forEach((m) => {
     $('.mtitle', m).addEventListener('click', (e) => {
       e.stopPropagation();
