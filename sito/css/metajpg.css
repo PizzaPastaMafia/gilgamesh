@@ -418,8 +418,12 @@ input[type=range].slider::-moz-range-thumb { width: 9px; height: 16px; border-ra
 .led { width: 10px; height: 10px; background: var(--teal); flex: none; border: 1px solid var(--ink); }
 .led.busy { background: var(--orange); animation: blink .6s steps(2) infinite; }
 .led.idle { background: var(--olive); }
-.credit { flex: none; padding: 0 4px 0 6px; color: var(--mute); opacity: .55; font-size: 11px; letter-spacing: .5px; cursor: default; }
-.credit:hover { opacity: 1; color: var(--dim); }
+.credit { flex: none; padding: 0 4px 0 6px; color: var(--text); opacity: .8; font-size: 11px; letter-spacing: .5px; white-space: nowrap; cursor: default; }
+.credit:hover { opacity: 1; }
+/* finestra stretta: resta il link, la frase intera è in Info su Gilgamesh */
+@media (max-width: 1250px) { .credit-txt { display: none; } }
+.credit a, .credit-note a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.credit a:hover, .credit-note a:hover { color: var(--chartreuse); }
 .credit-note { text-align: right; opacity: .7; }
 .st { padding: 0 8px; color: var(--dim); min-width: 80px; text-align: center; font-size: 14px; }
 

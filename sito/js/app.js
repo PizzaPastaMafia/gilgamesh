@@ -2497,7 +2497,6 @@
   }
   function updateTitle() {
     if (!app.gen) return;
-    $('#title').textContent = `${app.gen.name} · seed ${app.seed} · ${app.w}×${app.h} · ${app.fps} fps`;
     $('#stGen').textContent = app.gen.name;
   }
   $('#fxQuality').addEventListener('change', (e) => {
@@ -2809,7 +2808,7 @@
       <div>Toolkit per motion design generativo: algoritmi animati frame per frame in modo deterministico,
       con keyframe, LFO, catena di post-processing, loop perfetti e varianti in parallelo.</div>
       <div class="note">Ispirato a Visions of Chaos · ${MJ.generators.length} generatori · ${MJ.effects.length} effetti.</div>
-      <div class="note credit-note">Un tool di dario.</div>`),
+      <div class="note credit-note">Gilgamesh è un tool di dario e pistola · <a href="https://github.com/PizzaPastaMafia/gilgamesh" target="_blank" rel="noopener">GitHub</a></div>`),
   };
 
   function run(act) {
