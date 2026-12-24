@@ -2490,7 +2490,7 @@
   });
 
   /* ================================================================ status */
-  // nella barra compaiono solo gli errori ('busy', con la cornice rossa che lampeggia)
+  // nella barra compaiono solo gli errori ('busy', con il fondo rosso che lampeggia)
   // e le operazioni in corso ('info'); ogni altro messaggio li cancella
   function status(msg, mode) {
     const e = $('#stMsg');
