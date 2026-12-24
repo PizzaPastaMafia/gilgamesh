@@ -120,14 +120,17 @@ button, input, select { font: inherit; color: inherit; }
 .menu { position: relative; }
 .mtitle { padding: 3px 10px; cursor: pointer; height: 100%; display: flex; align-items: center; }
 .menu.open .mtitle, .mtitle:hover { background: var(--accent); color: var(--accent-ink); }
-.mdrop {
+.mdrop, .msub-drop {
   display: none; position: absolute; top: 100%; left: 0; min-width: 240px;
   background: var(--face);
   border: 1px solid; border-color: var(--hi) var(--lo) var(--lo) var(--hi);
   box-shadow: 4px 4px 0 rgba(0,0,0,.55);
   padding: 2px;
 }
-.menu.open .mdrop { display: block; }
+.menu.open .mdrop, .msub.open .msub-drop { display: block; }
+.msub { position: relative; }
+.msub-drop { top: -3px; left: 100%; overflow-y: auto; }
+.msub.open > .mi { background: var(--accent); color: var(--accent-ink); }
 .mi { display: flex; justify-content: space-between; gap: 18px; padding: 4px 12px; cursor: pointer; white-space: nowrap; }
 .mi:hover { background: var(--accent); color: var(--accent-ink); }
 .mi.on { color: var(--teal); }
