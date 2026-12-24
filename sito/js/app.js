@@ -1196,8 +1196,7 @@
   }
 
   /* ============================================================ viewports */
-  const TL_DEFAULT = 118, TL_MIN = 84;
-  const layout = { mainFit: 1, tlH: TL_DEFAULT };
+  const layout = { mainFit: 1 };
   try { Object.assign(layout, JSON.parse(localStorage.getItem('metamov.layout.v1') || '{}')); } catch (e) { /* layout salvato illeggibile: default */ }
   const allViews = () => [app.main, ...app.variants];
 
@@ -1227,11 +1226,9 @@
      - menu "proporzioni" nella testata della viewport principale: sceglie il
        rapporto del riquadro (e quindi del file in uscita, a parità di lato
        corto) e la dimensione del riquadro rispetto allo spazio disponibile.
-     - bordo superiore della timeline: trascina per cambiarne l'altezza. */
+     I bordi trascinabili di pannelli e timeline stanno in hud.js. */
   const LAYOUT_KEY = 'metamov.layout.v1';
   function saveLayout() { try { localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout)); } catch (e) { /* storage pieno o bloccato */ } }
-  function applyTlHeight() { $('#app').style.setProperty('--tl-h', layout.tlH + 'px'); }
-  applyTlHeight();
 
   const RATIOS = [
     [1, 1, 'Quadrato'], [4, 5, 'Ritratto social'], [3, 4, 'Ritratto'], [2, 3, 'Foto verticale'], [9, 16, 'Storie · verticale'],
@@ -1300,27 +1297,6 @@
     // valori della vecchia maniglia libera: si torna allo scatto più vicino
     layout.mainFit = FITS.reduce((p, [f]) => (Math.abs(f - layout.mainFit) < Math.abs(p - layout.mainFit) ? f : p), 1);
   }
-  {
-    const grip = $('#tlGrip');
-    let drag = null;
-    grip.addEventListener('pointerdown', (e) => {
-      e.preventDefault();
-      grip.setPointerCapture(e.pointerId);
-      drag = { y: e.clientY, h: layout.tlH };
-      grip.classList.add('drag');
-    });
-    grip.addEventListener('pointermove', (e) => {
-      if (!drag) return;
-      const maxH = Math.max(TL_MIN, window.innerHeight * 0.6);
-      layout.tlH = Math.round(Math.min(maxH, Math.max(TL_MIN, drag.h + drag.y - e.clientY)));
-      applyTlHeight();
-    });
-    const end = () => { if (!drag) return; drag = null; grip.classList.remove('drag'); saveLayout(); };
-    grip.addEventListener('pointerup', end);
-    grip.addEventListener('pointercancel', end);
-    grip.addEventListener('dblclick', () => { layout.tlH = TL_DEFAULT; applyTlHeight(); saveLayout(); });
-  }
-
   function makeVariants() {
     const views = $('#views');
     ['A', 'B', 'C'].forEach((letter, i) => {
@@ -2767,6 +2743,7 @@
     ['Doppio clic', 'Slider → default · Lane → nuovo keyframe'],
     ['[  ]', 'Apri / chiudi pannello generatori / parametri'],
     ['T', 'Apri / chiudi timeline'],
+    ['Bordi dei pannelli', 'Trascina per ridimensionare, fino al bordo per chiudere · doppio clic = default'],
     [',  .', 'Keyframe precedente / successivo'],
     ['K', 'Keyframe al playhead (lane selezionata)'],
     ['I', 'Mostra / nascondi widget HUD'],

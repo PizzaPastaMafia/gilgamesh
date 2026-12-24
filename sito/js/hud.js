@@ -1,6 +1,7 @@
 /* ==========================================================================
    GILGAMESH.MOV · HUD
-   - pannelli richiudibili (generatori, parametri, timeline, barra modalità)
+   - pannelli ridimensionabili e richiudibili trascinandone il bordo
+     (generatori, parametri, timeline)
    - sezioni dei pannelli richiudibili cliccando l'intestazione
    - widget flottanti sopra la viewport: Info, Parametri live, Palette,
      Movimento, Loop. Trascinabili, minimizzabili, chiudibili.
@@ -19,6 +20,7 @@
 
   const DEFAULTS = () => ({
     panels: { left: true, right: true, tl: true, mode: true },
+    size: { left: 270, right: 360, tl: 118 },
     all: true,
     zen: false,
     accent: 'chartreuse',
@@ -32,15 +34,23 @@
     },
   });
 
+  // l'altezza della timeline prima era salvata da app.js: la si eredita una volta
+  function oldTlHeight() {
+    try {
+      const h = JSON.parse(localStorage.getItem('metamov.layout.v1') || '{}').tlH;
+      return Number.isFinite(h) ? { tl: h } : {};
+    } catch { return {}; }
+  }
   let S = load();
   function load() {
     const d = DEFAULTS();
     try {
       const s = JSON.parse(localStorage.getItem(KEY) || 'null');
-      if (!s) return d;
+      if (!s) return { ...d, size: { ...d.size, ...oldTlHeight() } };
       return {
         ...d, ...s,
         panels: { ...d.panels, ...s.panels },
+        size: { ...d.size, ...(s.size || oldTlHeight()) },
         widgets: Object.fromEntries(Object.keys(d.widgets).map((k) => [k, { ...d.widgets[k], ...(s.widgets || {})[k] }])),
         collapsed: s.collapsed || {},
       };
@@ -80,6 +90,7 @@
   const PANEL_CLASS = { left: 'no-left', right: 'no-right', tl: 'no-tl', mode: 'no-mode' };
   function applyPanels() {
     for (const k in PANEL_CLASS) root.classList.toggle(PANEL_CLASS[k], !S.panels[k]);
+    applySizes();
     root.classList.toggle('zen', !!S.zen);
     layer.classList.toggle('off', !S.all);
     $$('[data-hud-panel]').forEach((b) => b.classList.toggle('on', !!S.panels[b.dataset.hudPanel]));
@@ -90,6 +101,87 @@
     requestAnimationFrame(() => { ui.fitAll(); ui.tlDraw(); placeAll(); });
   }
   function togglePanel(k) { S.panels[k] = !S.panels[k]; if (S.zen) S.zen = false; applyPanels(); save(); }
+
+  /* Bordi trascinabili: ridimensionano il pannello accanto. Sotto metà della
+     misura minima il pannello si chiude del tutto e resta solo il bordo, da cui
+     lo si ritira fuori (trascinando, o con un clic). */
+  const SPLIT = {
+    left: { v: '--lw', min: 230, axis: 'clientX', dir: 1, grow: 'ArrowRight', shrink: 'ArrowLeft' },
+    right: { v: '--rw', min: 300, axis: 'clientX', dir: -1, grow: 'ArrowLeft', shrink: 'ArrowRight' },
+    tl: { v: '--tl-h', min: 84, axis: 'clientY', dir: -1, grow: 'ArrowUp', shrink: 'ArrowDown' },
+  };
+  const CENTER_MIN = 340; // larghezza che resta sempre alla viewport, bordi compresi
+  function maxSize(k) {
+    if (k === 'tl') return Math.max(SPLIT.tl.min, Math.round(innerHeight * 0.6));
+    const o = k === 'left' ? 'right' : 'left';
+    const other = S.panels[o] ? Math.max(SPLIT[o].min, Math.min(S.size[o], innerWidth - CENTER_MIN - SPLIT[k].min)) : 0;
+    return Math.max(SPLIT[k].min, innerWidth - CENTER_MIN - other);
+  }
+  const clampSize = (k, n) => Math.round(Math.max(SPLIT[k].min, Math.min(maxSize(k), n)));
+  // la misura salvata non cambia se la finestra si stringe: torna quando si riallarga
+  function applySizes() {
+    for (const k in SPLIT) {
+      const n = clampSize(k, S.size[k]);
+      root.style.setProperty(SPLIT[k].v, n + 'px');
+      const h = $(`[data-split="${k}"]`);
+      h.setAttribute('aria-valuemin', 0);
+      h.setAttribute('aria-valuemax', maxSize(k));
+      h.setAttribute('aria-valuenow', S.panels[k] ? n : 0);
+    }
+  }
+  function setPanel(k, open) { if (S.panels[k] !== open) { S.panels[k] = open; applyPanels(); } }
+  function initSplit(h) {
+    const k = h.dataset.split, P = SPLIT[k];
+    let d = null, reopened = -Infinity;
+    h.addEventListener('pointerdown', (e) => {
+      if (e.button) return;
+      h.setPointerCapture(e.pointerId);
+      d = { at: e[P.axis], from: S.panels[k] ? clampSize(k, S.size[k]) : 0, saved: S.size[k], moved: false };
+      h.classList.add('drag');
+    });
+    h.addEventListener('pointermove', (e) => {
+      if (!d) return;
+      const by = (e[P.axis] - d.at) * P.dir;
+      if (!d.moved && Math.abs(by) < 3) return;
+      d.moved = true;
+      const n = d.from + by;
+      const open = n >= P.min / 2;
+      // chiudendo si conserva la misura di prima, per ritrovarla alla riapertura
+      S.size[k] = open ? clampSize(k, n) : d.saved;
+      setPanel(k, open);
+      applySizes();
+    });
+    const end = (e) => {
+      if (!d) return;
+      if (!d.moved && !S.panels[k] && e.type === 'pointerup') { setPanel(k, true); reopened = e.timeStamp; }
+      d = null;
+      h.classList.remove('drag');
+      save();
+    };
+    h.addEventListener('pointerup', end);
+    h.addEventListener('pointercancel', end);
+    h.addEventListener('dblclick', (e) => {
+      if (e.timeStamp - reopened < 600) return; // il primo dei due clic ha appena riaperto il pannello
+      S.size[k] = DEFAULTS().size[k];
+      applySizes(); save();
+    });
+    h.addEventListener('keydown', (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === 'Enter') setPanel(k, !S.panels[k]);
+      else if (e.key === P.grow || e.key === P.shrink) {
+        const n = clampSize(k, S.size[k]);
+        if (!S.panels[k]) { if (e.key === P.grow) setPanel(k, true); }
+        else if (e.key === P.shrink && n <= P.min) setPanel(k, false);
+        else S.size[k] = clampSize(k, n + (e.key === P.grow ? 20 : -20));
+        applySizes();
+      } else return;
+      e.preventDefault(); e.stopPropagation(); // le frecce altrove spostano il frame
+      save();
+    });
+  }
+  $$('[data-split]').forEach(initSplit);
+  addEventListener('resize', applySizes);
+
   function toggleZen() {
     S.zen = !S.zen; applyPanels(); save();
     // all'ingresso un cartello ben visibile spiega come uscire, poi sfuma
