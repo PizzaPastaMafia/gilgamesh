@@ -974,4 +974,4 @@ input[type=range].slider::-moz-range-thumb { width: 9px; height: 16px; border-ra
 .dc-c2 { grid-column: 3; }
 .dc-c3 { grid-column: 5; }
 .dc-c1 { grid-column: 1; }
-#outTotS { color: var(--text); cursor: default; }
+#outTotS { color: var(--text); font-size: 15px; }
