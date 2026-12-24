@@ -360,6 +360,8 @@ input[type=range].slider::-moz-range-thumb { width: 9px; height: 16px; border-ra
 /* post fx cards */
 #fxList { padding: 6px; display: flex; flex-direction: column; gap: 6px; }
 .fxcard { background: var(--face-dn); }
+.fx-arrow { display: flex; justify-content: center; }
+.fx-arrow svg { width: 14px; height: 16px; fill: var(--orange); shape-rendering: crispEdges; }
 .fx-head { display: flex; align-items: center; gap: 6px; padding: 3px 5px; background: var(--face); border-left: 4px solid var(--orange); }
 .fx-head .chk { gap: 0; }
 .fx-idx { color: var(--mute); font-family: var(--dot); text-transform: uppercase; font-weight: 400; font-size: 13px; }

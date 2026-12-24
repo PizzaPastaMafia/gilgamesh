@@ -915,6 +915,12 @@
       return;
     }
     app.fx.forEach((fx, i) => {
+      if (i) {
+        // freccia tra un effetto e il successivo: la catena va dall'alto verso il basso
+        const arrow = el('div', 'fx-arrow', '<svg viewBox="0 0 7 8"><path d="M3 0h1v4h3v1h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1v-1h3z"/></svg>');
+        arrow.setAttribute('aria-hidden', 'true');
+        list.append(arrow);
+      }
       const E = MJ.effect(fx.id);
       const card = el('div', 'fxcard' + (fx.on ? '' : ' off') + (fx.open ? '' : ' collapsed'));
       const head = el('div', 'fx-head');
