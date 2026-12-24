@@ -280,14 +280,17 @@
         <section class="sec">
           <div class="sec-h"><span class="sq" style="--c:var(--chartreuse)"></span>Durata video</div>
           <div class="sec-b">
-            <div class="frow"><span>Durata del loop</span>
-              <span class="dur2"><input class="num sm2" id="outDurS" type="number" min="0.1" step="0.1" title="Secondi"><i>s</i><input class="num sm2" id="outDurF" type="number" min="2" max="100000" step="1" title="Frame"><i>f</i></span></div>
-            <div class="dur-pre" id="outDurPre">
-              <button class="btn mini" data-sec="3">3s</button><button class="btn mini" data-sec="5">5s</button><button class="btn mini" data-sec="10">10s</button><button class="btn mini" data-sec="15">15s</button><button class="btn mini" data-sec="30">30s</button><button class="btn mini" data-sec="60">60s</button><button class="btn mini" data-sec="120">2min</button>
+            <div class="durcalc" id="outDurCalc">
+              <label for="outDurS" class="dc-c1">Durata del loop</label>
+              <label for="outReps" class="dc-rep dc-c2">Ripetizioni</label>
+              <label for="outTotS" class="dc-rep dc-c3">Durata finale</label>
+              <span class="dc-v dc-c1"><input class="num sm2" id="outDurS" type="number" min="0.1" step="0.1" title="Secondi"><i>s</i></span>
+              <i class="dc-rep">×</i>
+              <input class="num sm2 dc-rep" id="outReps" type="number" min="1" max="500" step="1" value="1" title="Il video ripete il loop: più lungo senza ricalcolare la simulazione">
+              <i class="dc-rep">=</i>
+              <span class="dc-v dc-rep"><input class="num sm2" id="outTotS" type="text" readonly tabindex="-1" title="Secondi"><i>s</i></span>
+              <span class="dc-v dc-c1"><input class="num sm2" id="outDurF" type="number" min="2" max="100000" step="1" title="Frame"><i>f</i></span>
             </div>
-            <div class="frow" id="outRepRow" title="Il video ripete il loop: più lungo senza ricalcolare la simulazione"><span>Ripeti il loop</span>
-              <span class="dur2"><input class="num sm2" id="outReps" type="number" min="1" max="500" step="1" value="1"><i>×</i></span></div>
-            <div class="hint" id="outDurHint"></div>
           </div>
         </section>
         <section class="sec">

@@ -1243,7 +1243,7 @@ MJ.I18N.de = {
 "Durata video": "Videolänge",
 "Durata del loop": "Loop-Länge",
 "Secondi": "Sekunden",
-"Ripeti il loop": "Loop wiederholen",
+"Durata finale": "Endlänge",
 "Il video ripete il loop: più lungo senza ricalcolare la simulazione": "Das Video wiederholt den Loop: länger, ohne die Simulation neu zu berechnen",
 "Proporzioni e dimensioni in pixel": "Seitenverhältnis und Pixelgröße",
 "Riduci zoom (−)": "Verkleinern (−)",
