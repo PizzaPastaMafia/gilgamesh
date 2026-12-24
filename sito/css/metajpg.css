@@ -323,8 +323,6 @@ input[type=range].slider::-moz-range-thumb { width: 9px; height: 16px; border-ra
 .sec-b { padding: 8px; display: flex; flex-direction: column; gap: 7px; }
 .row2 { display: flex; gap: 5px; }
 .row2 > * { flex: 1; }
-.wh label { display: flex; align-items: center; gap: 6px; color: var(--dim); }
-.wh .num { width: 100%; }
 .frow { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--dim); }
 .hint { color: var(--mute); font-size: 12px; line-height: 1.4; }
 

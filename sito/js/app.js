@@ -1126,23 +1126,11 @@
   })();
 
   /* ======================================================= output / render */
-  const fmt = $('#format');
   function setSize(w, h) {
     app.w = Math.max(16, Math.min(8192, w | 0));
     app.h = Math.max(16, Math.min(8192, h | 0));
-    $('#outW').value = app.w;
-    $('#outH').value = app.h;
-    const key = `${app.w}x${app.h}`;
-    fmt.value = [...fmt.options].some((o) => o.value === key) ? key : 'custom';
     resetAll(true);
   }
-  fmt.addEventListener('change', () => {
-    if (fmt.value === 'custom') { $('#outW').focus(); return; }
-    const [w, h] = fmt.value.split('x').map(Number);
-    setSize(w, h);
-  });
-  $('#outW').addEventListener('change', (e) => setSize(+e.target.value, app.h));
-  $('#outH').addEventListener('change', (e) => setSize(app.w, +e.target.value));
   $('#fps').addEventListener('change', (e) => {
     app.fps = Math.max(1, Math.min(120, +e.target.value || 30));
     e.target.value = app.fps;

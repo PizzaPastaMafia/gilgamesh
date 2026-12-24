@@ -259,25 +259,6 @@
 
       <div class="tabbody scroll hidden" data-tab="out">
         <section class="sec">
-          <div class="sec-h"><span class="sq" style="--c:var(--orange)"></span>Formato</div>
-          <div class="sec-b">
-            <select id="format" class="sel">
-              <option value="1080x1080">1:1 · 1080×1080</option>
-              <option value="1080x1350">4:5 · 1080×1350</option>
-              <option value="1080x1920">9:16 · 1080×1920</option>
-              <option value="1920x1080">16:9 · 1920×1080</option>
-              <option value="2048x2048">1:1 · 2048×2048</option>
-              <option value="3840x2160">16:9 · 3840×2160</option>
-              <option value="720x720">1:1 · 720×720 (bozza)</option>
-              <option value="custom">Personalizzato…</option>
-            </select>
-            <div class="row2 wh">
-              <label>W<input class="num" id="outW" type="number" min="16" max="8192" value="1080"></label>
-              <label>H<input class="num" id="outH" type="number" min="16" max="8192" value="1080"></label>
-            </div>
-          </div>
-        </section>
-        <section class="sec">
           <div class="sec-h"><span class="sq" style="--c:var(--chartreuse)"></span>Durata video</div>
           <div class="sec-b">
             <div class="durcalc" id="outDurCalc">
@@ -347,7 +328,6 @@
                 <option value="0.6">60%</option>
               </select></div>
             <button class="btn" data-act="remixAll">Remix tutte le varianti</button>
-            <div class="hint">Le varianti girano in parallelo alla principale. "Adotta" copia seed (e parametri) nella viewport principale.</div>
           </div>
         </section>
         <section class="sec">
