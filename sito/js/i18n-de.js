@@ -59,7 +59,6 @@ MJ.I18N.de = {
 "Generatore": "Generator",
 "Generatori": "Generatoren",
 "Gilgamesh Hub — scegli un generatore": "Gilgamesh Hub — wähle einen Generator",
-"Gli effetti vengono applicati dall'alto verso il basso. Anche i loro parametri sono animabili.": "Effekte werden von oben nach unten angewendet. Auch ihre Parameter sind animierbar.",
 "Griglia 2×2": "2×2-Raster",
 "Hub generatori": "Generator-Hub",
 "Il salvataggio in cartella richiede Chrome/Edge: qui verrà creato uno .zip tenuto in memoria.": "Speichern in einen Ordner erfordert Chrome/Edge: Stattdessen wird ein .zip im Speicher erstellt.",

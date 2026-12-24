@@ -59,7 +59,6 @@ MJ.I18N.en = {
 "Generatore": "Generator",
 "Generatori": "Generators",
 "Gilgamesh Hub — scegli un generatore": "Gilgamesh Hub — choose a generator",
-"Gli effetti vengono applicati dall'alto verso il basso. Anche i loro parametri sono animabili.": "Effects are applied from top to bottom. Their parameters can be animated too.",
 "Griglia 2×2": "2×2 grid",
 "Hub generatori": "Generator hub",
 "Il salvataggio in cartella richiede Chrome/Edge: qui verrà creato uno .zip tenuto in memoria.": "Saving to a folder requires Chrome/Edge: a .zip kept in memory will be created instead.",
