@@ -821,7 +821,7 @@
   const keepLocked = (o) => { for (const k of app.locks) if (k in app.params) o[k] = app.params[k]; return o; };
   async function randomizeParams() {
     const g = app.gen, tok = ++randToken;
-    if (g.params.every((d) => app.locks.has(d.key))) { status('Tutti i parametri sono bloccati: sblocca qualcosa per randomizzare.'); return; }
+    if (g.params.every((d) => app.locks.has(d.key))) { status('Tutti i parametri sono bloccati: sblocca qualcosa per randomizzare.', 'busy'); return; }
     status('Cerco parametri…');
     await nextTick();
     const ref = refStats(g);
@@ -1506,12 +1506,12 @@
     tlDraw();
   }
 
-  function setPlaying(v) {
+  function setPlaying(v, quiet) {
     app.playing = v;
     const b = $('#btnPlay');
     b.innerHTML = icon(v ? 'pause' : 'play');
     b.classList.toggle('on', v);
-    if (!app.busy) status(v ? 'In esecuzione.' : 'In pausa.', v ? '' : 'idle');
+    if (!app.busy && !quiet) status(v ? 'In esecuzione.' : 'In pausa.', v ? '' : 'idle');
   }
 
   /* ========================================================= progress UI */
@@ -1523,7 +1523,6 @@
   function progress(frac, txt) {
     $('#tlFill').style.width = Math.min(100, frac * 100) + '%';
     $('#tlTxt').textContent = txt;
-    status(txt, 'busy');
   }
   $('#btnCancel').addEventListener('click', () => (app.cancel = true));
 
@@ -1831,7 +1830,7 @@
       }
     }
     if (fmt === 'webm') showProgress(true);
-    else status('Finalizzo il file…', 'busy');
+    else status('Finalizzo il file…');
     app.busy = true;
     try {
       const blob = await enc.finish();
@@ -1855,7 +1854,7 @@
       console.error(err);
       status('Errore export: ' + err.message, 'busy');
     }
-    setPlaying(false);
+    setPlaying(false, true); // quiet: l'esito dell'export resta nella barra
     syncRows(); tlDraw();
   }
 
@@ -1889,10 +1888,11 @@
       if (ok && zip) download(zip.blob(), `${prefix}.zip`);
       status(ok ? `Export completato: ${app.dur} frame in ${((performance.now() - t0) / 1000).toFixed(1)} s` : 'Export annullato.', ok ? '' : 'idle');
     } catch (err) {
+      if (into) throw err; // lo segnala exportBatch
       console.error(err);
       status('Errore export: ' + err.message, 'busy');
     }
-    setPlaying(false);
+    setPlaying(false, true); // quiet: l'esito dell'export resta nella barra
     syncRows(); tlDraw();
   }
 
@@ -1928,7 +1928,7 @@
   }
   async function exportBatch() {
     const list = RATIOS.filter(([a, b]) => batchSel.has(`${a}:${b}`));
-    if (!list.length) { status('Nessuna proporzione scelta.'); return; }
+    if (!list.length) { status('Nessuna proporzione scelta.', 'busy'); return; }
     const fmt = app.out.fmt;
     const [w0, h0] = [app.w, app.h];
     const zip = new MJ.Zip();
@@ -1963,7 +1963,7 @@
     } finally {
       if (app.w !== w0 || app.h !== h0) setSize(w0, h0);
       if (hist) { hist.lock = false; hist.pending = null; }
-      setPlaying(false);
+      setPlaying(false, true);
       syncRows(); tlDraw();
     }
   }
@@ -1988,7 +1988,7 @@
     app.rec = rec;
     $('#btnRec').classList.add('rec-on');
     setPlaying(true);
-    status('● Registrazione in tempo reale… (V per fermare)', 'busy');
+    status('● Registrazione in tempo reale… (V per fermare)');
   }
 
   /* ============================================================== timeline */
@@ -2320,7 +2320,7 @@
     const f0 = autoFrame();
     if (op === 'prev' || op === 'next') {
       const fs = [...new Set(scopePaths().flatMap((p) => app.tracks[p].keys.map((k) => k.f)))].sort((a, b) => a - b);
-      if (!fs.length) return status('Nessun keyframe.');
+      if (!fs.length) return status('Nessun keyframe.', 'busy');
       let t = op === 'next' ? fs.find((f) => f > f0) : [...fs].reverse().find((f) => f < f0);
       if (t == null) t = op === 'next' ? fs[0] : fs[fs.length - 1];
       setPlaying(false); seek(t);
@@ -2328,7 +2328,7 @@
     }
     const paths = scopePaths(op !== 'add' && op !== 'paste' && op !== 'lfoBake');
     if (op === 'paste') {
-      if (!keyClip) return status('Appunti keyframe vuoti.');
+      if (!keyClip) return status('Appunti keyframe vuoti.', 'busy');
       const minF = Math.min(...keyClip.flatMap((c) => c.keys.map((k) => k.f)));
       // con una sola traccia copiata si può incollare su un'altra lane selezionata
       const target = keyClip.length === 1 && app.selPath && resolvePath(app.selPath) ? [{ ...keyClip[0], path: app.selPath }] : keyClip;
@@ -2491,9 +2491,12 @@
   });
 
   /* ================================================================ status */
+  // mode 'busy' = errore: lampeggia su fondo rosso e resta con il bordo rosso
   function status(msg, mode) {
-    $('#stMsg').textContent = msg;
-    $('#led').className = 'led' + (mode ? ' ' + mode : '');
+    const e = $('#stMsg');
+    e.classList.remove('alert');
+    e.textContent = msg;
+    if (mode === 'busy') { void e.offsetWidth; e.classList.add('alert'); } // il reflow fa ripartire il lampeggio
   }
   function updateTitle() {
     if (!app.gen) return;
@@ -2706,7 +2709,7 @@
     };
     fs.addEventListener('click', () => {
       if (document.fullscreenElement) document.exitFullscreen?.();
-      else document.documentElement.requestFullscreen?.().catch(() => status('Schermo intero non disponibile in questo browser.'));
+      else document.documentElement.requestFullscreen?.().catch(() => status('Schermo intero non disponibile in questo browser.', 'busy'));
     });
     document.addEventListener('fullscreenchange', sync);
     sync();
