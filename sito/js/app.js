@@ -1863,16 +1863,10 @@
     $('#outHint').textContent = `${w}×${h} · ${p.L * reps} frame · ${fmtLen((p.L * reps) / app.fps)}${warn}`;
     // durata: ripetizioni solo per i video veri (GIF, WebP e APNG si ripetono da soli)
     const vid = o.fmt === 'mp4' || o.fmt === 'webm';
-    $('#outRepRow').classList.toggle('hidden', !vid);
+    document.querySelectorAll('#outDurCalc .dc-rep').forEach((e) => e.classList.toggle('hidden', !vid));
     $('#outReps').value = o.reps || 1;
-    const loopS = p.L / app.fps;
-    $('#outDurHint').textContent = vid
-      ? (reps > 1
-        ? `Video finale: ${fmtLen(loopS * reps)} (loop di ${fmtLen(loopS)} × ${reps}). Il loop si calcola una volta sola.`
-        : `Video finale: ${fmtLen(loopS)}. Allunga il loop, oppure ripetilo per un video più lungo senza ricalcolare.`)
-      : (o.fmt === 'gif' || o.fmt === 'webp' || o.fmt === 'apng'
-        ? `Loop di ${fmtLen(loopS)}: GIF, WebP e APNG si ripetono da soli all'infinito.`
-        : `Loop di ${fmtLen(loopS)} · ${p.L} frame.`);
+    const tot = (p.L * reps) / app.fps;
+    $('#outTotS').value = +tot.toFixed(tot < 1000 ? 2 : 0);
   }
   const repsFor = (fmt) => (fmt === 'mp4' || fmt === 'webm' ? Math.max(1, app.out.reps | 0 || 1) : 1);
   const fmtLen = (s) => (s >= 60 ? `${Math.floor(s / 60)} min ${Math.round(s % 60)} s` : `${s.toFixed(1)} s`);
@@ -2593,10 +2587,6 @@
   }
   $('#outDurF').addEventListener('change', (e) => setDur(+e.target.value || app.dur));
   $('#outDurS').addEventListener('change', (e) => setDur((+e.target.value || app.dur / app.fps) * app.fps));
-  $('#outDurPre').addEventListener('click', (e) => {
-    const b = e.target.closest('[data-sec]');
-    if (b) setDur(+b.dataset.sec * app.fps);
-  });
   $('#outReps').addEventListener('change', (e) => {
     app.out.reps = Math.max(1, Math.min(500, Math.round(+e.target.value || 1)));
     e.target.value = app.out.reps;

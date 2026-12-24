@@ -1243,7 +1243,7 @@ MJ.I18N.en = {
 "Durata video": "Video length",
 "Durata del loop": "Loop length",
 "Secondi": "Seconds",
-"Ripeti il loop": "Repeat the loop",
+"Durata finale": "Final length",
 "Il video ripete il loop: più lungo senza ricalcolare la simulazione": "The video repeats the loop: longer without recomputing the simulation",
 "Proporzioni e dimensioni in pixel": "Aspect ratio and pixel size",
 "Riduci zoom (−)": "Zoom out (−)",
