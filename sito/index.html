@@ -157,9 +157,6 @@
     </select>
     <span class="tflex"></span>
     <span class="hud-tg">
-      <button class="htg" data-hud-panel="left" style="--tc:var(--chartreuse)" title="Pannello generatori ([)">GEN</button>
-      <button class="htg" data-hud-panel="right" style="--tc:var(--violet)" title="Pannello parametri (])">PAR</button>
-      <button class="htg" data-hud-panel="tl" style="--tc:var(--orange)" title="Timeline (T)">TL</button>
       <button class="htg" data-hud-all style="--tc:var(--teal)" title="Widget HUD (I)">HUD</button>
       <button class="medit-btn" data-hud-zen title="Modalità meditazione: solo l'immagine, a schermo pieno (Z · Esc per uscire)">Meditazione</button>
     </span>
@@ -169,7 +166,6 @@
   <!-- Workspace -->
   <main class="work">
     <aside class="panel left" id="panelLeft">
-      <button class="edge-tab" data-hud-panel="left" title="Riapri pannello generatori ([)"><span>▸ GENERATORI</span></button>
       <div class="panel-h"><span class="sq" style="--c:var(--chartreuse)"></span>Generatori</div>
       <div class="genlist sunk" id="genList"></div>
       <div class="panel-h"><span class="sq" style="--c:var(--teal)"></span>Palette</div>
@@ -189,6 +185,8 @@
         </div>
       </div>
     </aside>
+
+    <div class="split split-l" data-split="left" role="separator" aria-orientation="vertical" aria-controls="panelLeft" tabindex="0" title="Generatori: trascina per ridimensionare, fino al bordo per chiudere · doppio clic = default · [ apre e chiude"></div>
 
     <section class="center">
       <div class="views" id="views" data-mode="single">
@@ -214,8 +212,9 @@
       </div>
     </section>
 
+    <div class="split split-r" data-split="right" role="separator" aria-orientation="vertical" aria-controls="panelRight" tabindex="0" title="Parametri: trascina per ridimensionare, fino al bordo per chiudere · doppio clic = default · ] apre e chiude"></div>
+
     <aside class="panel right" id="panelRight">
-      <button class="edge-tab" data-hud-panel="right" title="Riapri pannello parametri (])"><span>◂ PARAMETRI</span></button>
       <div class="tabs" id="tabs">
         <button class="tab on" data-tab="gen">Generatore</button>
         <button class="tab" data-tab="fx">Post FX <b id="fxCount"></b></button>
@@ -394,8 +393,7 @@
 
   <!-- Timeline -->
   <section class="timeline" id="timeline">
-    <div class="tl-grip" id="tlGrip" title="Trascina per cambiare l'altezza della timeline · doppio clic = default"></div>
-    <button class="edge-tab" data-hud-panel="tl" title="Riapri timeline (T)"><span>▴ TIMELINE · KEYFRAME</span></button>
+    <div class="split split-t" data-split="tl" role="separator" aria-orientation="horizontal" aria-controls="timeline" tabindex="0" title="Timeline: trascina per ridimensionare, fino in fondo per chiudere · doppio clic = default · T apre e chiude"></div>
     <div class="tl-head">
       <div class="tl-read"><span class="k">f</span><span id="tlFrame">0000</span></div>
       <div class="tl-read"><span class="k">t</span><span id="tlTime">00:00.00</span></div>
