@@ -859,7 +859,6 @@
     $$('.gitem').forEach((it) => it.classList.toggle('on', it.dataset.id === g.id));
     $$('#menuGens .mi[data-gen]').forEach((it) => it.classList.toggle('on', it.dataset.gen === g.id));
     $('#genName').textContent = g.name;
-    $('#tbGen').textContent = g.category;
     resetAll(true);
     if (app.view !== 'single') remixAll();
     setPlaying(true);
@@ -1199,9 +1198,12 @@
   /* ============================================================ viewports */
   // zoom: null = adatta allo spazio disponibile, altrimenti pixel a schermo per pixel del file (1 = 100%)
   // panX/panY: spostamento dal centro, in pixel a schermo
-  const layout = { zoom: null, panX: 0, panY: 0 };
+  // lock: nel menu proporzioni, larghezza e altezza in pixel cambiano insieme
+  const layout = { zoom: null, panX: 0, panY: 0, lock: false };
   try {
-    const z = +JSON.parse(localStorage.getItem('metamov.layout.v1') || '{}').zoom;
+    const saved = JSON.parse(localStorage.getItem('metamov.layout.v1') || '{}');
+    const z = +saved.zoom;
+    layout.lock = saved.lock === true;
     if (z > 0) layout.zoom = Math.max(0.05, Math.min(8, z));
   } catch (e) { /* layout salvato illeggibile: default */ }
   const allViews = () => [app.main, ...app.variants];
@@ -1244,7 +1246,7 @@
        ctrl/⌘ + rotella; quando l'immagine esce dal riquadro si trascina.
      I bordi trascinabili di pannelli e timeline stanno in hud.js. */
   const LAYOUT_KEY = 'metamov.layout.v1';
-  function saveLayout() { try { localStorage.setItem(LAYOUT_KEY, JSON.stringify({ zoom: layout.zoom })); } catch (e) { /* storage pieno o bloccato */ } }
+  function saveLayout() { try { localStorage.setItem(LAYOUT_KEY, JSON.stringify({ zoom: layout.zoom, lock: layout.lock })); } catch (e) { /* storage pieno o bloccato */ } }
 
   const RATIOS = [
     [1, 1, 'Quadrato'], [4, 5, 'Ritratto social'], [3, 4, 'Ritratto'], [2, 3, 'Foto verticale'], [9, 16, 'Storie · verticale'],
@@ -1267,6 +1269,11 @@
   // ultimo rapporto scelto, con il lato corto da cui è partito: uno molto allungato può
   // ridurlo (limite di 8192 px) e senza questo il rapporto successivo resterebbe piccolo
   let ratioFrom = null;
+  // rapporto tenuto dal lucchetto dei pixel; il lato calcolato è pari, come per le proporzioni
+  let lockRatio = 1;
+  const even = (n) => Math.max(16, 2 * Math.round(n / 2));
+  const lockedH = (w) => even(w / lockRatio);
+  const lockedW = (h) => even(h * lockRatio);
   function syncAspectUI() {
     const r = ratioOf(app.w, app.h);
     const g = gcd(app.w, app.h);
@@ -1281,6 +1288,9 @@
       const [a, b] = r || (typed ? [typed.a, typed.b] : free.length < 8 ? [app.w / g, app.h / g] : [+(app.w / app.h).toFixed(2), 1]);
       $('#arRW').value = a; $('#arRH').value = b;
       $('#arPW').value = app.w; $('#arPH').value = app.h;
+      // il lucchetto tiene il rapporto esatto se il formato ne è solo l'arrotondamento
+      const fits = (q) => even(app.w / q) === app.h || even(app.h * q) === app.w;
+      if (!fits(lockRatio)) lockRatio = fits(a / b) ? a / b : app.w / app.h;
     }
   }
   function applyRatio(a, b) {
@@ -1389,13 +1399,32 @@
         apply(...v);
       });
       drop.append(row);
+      return [a, b, row];
     };
     drop.append(el('div', 'ar-h', 'Personalizzato'));
     pair('Rapporto', ':', ['arRW', 'arRH'], { min: 0, max: 10000, step: 'any' }, 'Rapporto non valido: servono due numeri maggiori di zero.', applyRatio);
-    pair('Pixel', '×', ['arPW', 'arPH'], { min: 16, max: 8192, step: 1 }, 'Dimensioni non valide: da 16 a 8192 pixel per lato.', (w, h) => {
+    const [pw, ph, pxRow] = pair('Pixel', '×', ['arPW', 'arPH'], { min: 16, max: 8192, step: 1 }, 'Dimensioni non valide: da 16 a 8192 pixel per lato.', (w, h) => {
       if ((w | 0) !== app.w || (h | 0) !== app.h) setSize(w, h);
       status(`Dimensioni ${app.w}×${app.h}`);
     });
+    const lk = el('button', 'ar-lock');
+    lk.type = 'button';
+    lk.title = 'Blocca il rapporto: cambiando un lato, l\'altro si adatta';
+    const syncLock = () => {
+      lk.innerHTML = layout.lock ? ICON_LOCK : ICON_UNLOCK;
+      lk.classList.toggle('on', layout.lock);
+      lk.setAttribute('aria-pressed', layout.lock);
+    };
+    lk.addEventListener('click', () => {
+      layout.lock = !layout.lock;
+      if (layout.lock && +pw.value > 0 && +ph.value > 0 && (+pw.value !== app.w || +ph.value !== app.h)) lockRatio = pw.value / ph.value;
+      syncLock();
+      saveLayout();
+    });
+    $('.ar-x', pxRow).replaceWith(lk);
+    pw.addEventListener('input', () => { if (layout.lock && +pw.value > 0) ph.value = lockedH(+pw.value); });
+    ph.addEventListener('input', () => { if (layout.lock && +ph.value > 0) pw.value = lockedW(+ph.value); });
+    syncLock();
     drop.append(el('div', 'ar-note', 'Proporzioni e pixel cambiano anche il file in uscita. Con un rapporto il lato corto resta uguale.'));
     function close() {
       if (drop.contains(document.activeElement)) document.activeElement.blur();

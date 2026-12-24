@@ -1259,5 +1259,6 @@ MJ.I18N.en = {
 "Rapporto non valido: servono due numeri maggiori di zero.": "Invalid ratio: enter two numbers greater than zero.",
 "Dimensioni non valide: da 16 a 8192 pixel per lato.": "Invalid size: 16 to 8192 pixels per side.",
 "Proporzioni e pixel cambiano anche il file in uscita. Con un rapporto il lato corto resta uguale.": "Ratio and pixels also change the output file. With a ratio, the short side stays the same.",
-"Zoom della viewport · anche ctrl/⌘ + rotella, poi trascina per spostarti": "Viewport zoom · also ctrl/⌘ + wheel, then drag to move around"
+"Zoom della viewport · anche ctrl/⌘ + rotella, poi trascina per spostarti": "Viewport zoom · also ctrl/⌘ + wheel, then drag to move around",
+"Blocca il rapporto: cambiando un lato, l'altro si adatta": "Lock the ratio: change one side and the other follows"
 };

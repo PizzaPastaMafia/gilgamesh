@@ -62,7 +62,7 @@ button, input, select { font: inherit; color: inherit; }
 
 /* readout / intestazioni: font base in maiuscolo */
 .dot, .num, .sec-h, .panel-h, .tab, .pane-tag, .mode-label, .hub-logo,
-.tl-read, .st, .tb-name, .card h3, .fx-name, .big, .dotnum, .mode-kv b, .tb-chip, .baked-tag, .pgroup {
+.tl-read, .st, .tb-name, .card h3, .fx-name, .big, .dotnum, .mode-kv b, .baked-tag, .pgroup {
   font-family: var(--dot); text-transform: uppercase;
   font-weight: 400;
 }
@@ -159,7 +159,6 @@ button, input, select { font: inherit; color: inherit; }
 @keyframes blink { 50% { opacity: .35; } }
 .tsep { width: 2px; height: 22px; margin: 0 5px; border-left: 1px solid var(--lo); border-right: 1px solid var(--hi2); flex: none; }
 .tlabel { color: var(--dim); margin: 0 3px 0 6px; }
-.tb-chip { padding: 2px 8px; background: var(--ink); color: var(--olive); font-size: 14px; border: 1px solid var(--lo); }
 
 /* ---------- inputs ---------- */
 .num {
@@ -430,7 +429,6 @@ input[type=range].slider::-moz-range-thumb { width: 9px; height: 16px; border-ra
 .credit:hover { opacity: 1; }
 /* finestra stretta: resta il link, la frase intera è in Info su Gilgamesh */
 @media (max-width: 1250px) { .credit-txt { display: none; } }
-@media (max-width: 1080px) { .toolbar .tb-chip { display: none; } }
 .credit a, .credit-note a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .credit a:hover, .credit-note a:hover { color: var(--chartreuse); }
 .credit-note { text-align: right; opacity: .7; }
@@ -504,7 +502,7 @@ input[type=range].slider::-moz-range-thumb { width: 9px; height: 16px; border-ra
 #app.zen .split, #app.zen #panelLeft, #app.zen #panelRight, #app.zen .mode-row, #app.zen .pane.main > .pane-h { display: none; }
 
 /* pulsanti HUD (testata della viewport) e meditazione (toolbar) */
-.hud-tg { display: flex; gap: 2px; margin-right: 8px; }
+.hud-tg { display: flex; gap: 2px; }
 .htg {
   font-family: var(--dot); text-transform: uppercase; font-weight: 400; font-size: 13px; letter-spacing: .5px;
   padding: 0 7px; height: 22px; cursor: pointer;
@@ -525,7 +523,6 @@ input[type=range].slider::-moz-range-thumb { width: 9px; height: 16px; border-ra
 #stRes { background: var(--teal); color: var(--ink); border-color: var(--teal); }
 #stFps { background: var(--chartreuse); color: var(--ink); border-color: var(--chartreuse); }
 .statusbar { background: var(--brown); }
-.tb-chip { background: var(--olive); color: var(--ink); border-color: var(--olive); }
 .mode-kv:nth-child(1) b { color: var(--chartreuse); }
 .mode-kv:nth-child(2) b { color: var(--orange); }
 .mode-kv:nth-child(3) b { color: var(--teal); }
@@ -698,8 +695,12 @@ input[type=range].slider::-moz-range-thumb { width: 9px; height: 16px; border-ra
 .ar-row { display: flex; align-items: center; gap: 5px; padding: 2px 8px; margin: 0; }
 .ar-row-t { width: 62px; flex: none; font-size: 12px; color: var(--dim); }
 .ar-row .num { flex: 1; width: 0; min-width: 0; }
-.ar-x { width: 8px; text-align: center; color: var(--mute); }
+.ar-x { width: 20px; flex: none; text-align: center; color: var(--mute); }
 .ar-row .btn { height: 22px; }
+.ar-lock { width: 20px; height: 22px; flex: none; padding: 0; display: grid; place-items: center; cursor: pointer; background: var(--ink); color: var(--mute); border: 1px solid var(--lo); }
+.ar-lock svg { width: 11px; height: 11px; }
+.ar-lock:hover { color: var(--text); }
+.ar-lock.on { background: var(--chartreuse); color: var(--ink); border-color: var(--chartreuse); }
 .ar-note { font-size: 11px; color: var(--mute); padding: 4px 8px 4px; line-height: 1.4; }
 .zoom-lbl {
   width: 48px; height: 24px; padding: 0; cursor: pointer; text-align: center; font-size: 13px; font-variant-numeric: tabular-nums;

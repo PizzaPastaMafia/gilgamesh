@@ -1259,5 +1259,6 @@ MJ.I18N.de = {
 "Rapporto non valido: servono due numeri maggiori di zero.": "Ungültiges Verhältnis: zwei Zahlen größer als null eingeben.",
 "Dimensioni non valide: da 16 a 8192 pixel per lato.": "Ungültige Größe: 16 bis 8192 Pixel pro Seite.",
 "Proporzioni e pixel cambiano anche il file in uscita. Con un rapporto il lato corto resta uguale.": "Verhältnis und Pixel ändern auch die Ausgabedatei. Bei einem Verhältnis bleibt die kurze Seite gleich.",
-"Zoom della viewport · anche ctrl/⌘ + rotella, poi trascina per spostarti": "Viewport-Zoom · auch Strg/⌘ + Mausrad, dann ziehen zum Verschieben"
+"Zoom della viewport · anche ctrl/⌘ + rotella, poi trascina per spostarti": "Viewport-Zoom · auch Strg/⌘ + Mausrad, dann ziehen zum Verschieben",
+"Blocca il rapporto: cambiando un lato, l'altro si adatta": "Verhältnis sperren: Änderst du eine Seite, passt sich die andere an"
 };
