@@ -203,8 +203,8 @@
       b.addEventListener('click', (e) => { e.stopPropagation(); fn(); });
       dock.append(b);
     };
-    if (!S.all) add('HUD', 'teal', toggleAll, 'Mostra i widget (I)');
-    else for (const id in WIDGETS) if (!S.widgets[id].on) add(WIDGETS[id].title.split(' ')[0], WIDGETS[id].color, () => setWidget(id, true), 'Riapri widget ' + WIDGETS[id].title);
+    // col HUD spento le linguette non servono: lo riaccende il pulsante HUD qui accanto
+    if (S.all) for (const id in WIDGETS) if (!S.widgets[id].on) add(WIDGETS[id].title.split(' ')[0], WIDGETS[id].color, () => setWidget(id, true), 'Riapri widget ' + WIDGETS[id].title);
   }
 
   // sezioni richiudibili
