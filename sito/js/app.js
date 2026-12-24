@@ -1523,7 +1523,6 @@
   function progress(frac, txt) {
     $('#tlFill').style.width = Math.min(100, frac * 100) + '%';
     $('#tlTxt').textContent = txt;
-    status(txt, 'busy');
   }
   $('#btnCancel').addEventListener('click', () => (app.cancel = true));
 
@@ -2491,9 +2490,9 @@
   });
 
   /* ================================================================ status */
+  // nella barra compaiono solo gli avvisi ('busy'); ogni altro messaggio li cancella
   function status(msg, mode) {
-    $('#stMsg').textContent = msg;
-    $('#led').className = 'led' + (mode ? ' ' + mode : '');
+    $('#stMsg').textContent = mode === 'busy' ? msg : '';
   }
   function updateTitle() {
     if (!app.gen) return;
