@@ -173,6 +173,7 @@ MJ.I18N.de = {
 "⚠ AVVISO": "⚠ HINWEIS",
 "⚠ Sito programmato con Claude AI · Opus 5.5": "⚠ Website programmiert mit Claude AI · Opus 5.5",
 "Questo sito è stato programmato con Claude AI (modello Opus 5.5)": "Diese Website wurde mit Claude AI (Modell Opus 5.5) programmiert",
+"Fotosensibilità: alcune animazioni contengono lampi e motivi in rapido movimento che possono provocare crisi epilettiche nelle persone fotosensibili.": "Lichtempfindlichkeit: Einige Animationen enthalten Lichtblitze und schnell bewegte Muster, die bei Menschen mit fotosensibler Epilepsie Anfälle auslösen können.",
 "Questo sito è stato interamente programmato con Claude AI, modello Opus 5.5 di Anthropic.": "Diese Website wurde vollständig mit Claude AI programmiert, dem Modell Opus 5.5 von Anthropic.",
 "File": "Datei",
 "HUD": "HUD",

@@ -745,6 +745,8 @@ input[type=range].slider::-moz-range-thumb { width: 9px; height: 16px; border-ra
   border-top: 2px solid #fff; border-bottom: 2px solid #fff;
 }
 .ai-banner b { flex: none; padding: 2px 8px; background: #fff; color: var(--orange); font-weight: 700; letter-spacing: 1px; }
+.ai-banner p { margin: 0; }
+.ai-banner p + p { margin-top: 4px; }
 .dlg-body .ai-banner { padding: 8px 10px; border: 2px solid #fff; }
 
 /* ---------- selettore lingua ---------- */
