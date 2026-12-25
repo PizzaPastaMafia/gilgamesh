@@ -161,12 +161,14 @@
       : (l.text || '').trim().split('\n')[0].slice(0, 22) || '(vuoto)');
     function buildLayers() {
       const box = $('#shLayers');
-      box.innerHTML = draft.layers.map((l, i) => `<div class="sh-layer${i === sel ? ' on' : ''}" data-i="${i}">
+      const had = box.contains(document.activeElement);
+      box.innerHTML = draft.layers.map((l, i) => `<button class="sh-layer${i === sel ? ' on' : ''}" aria-pressed="${i === sel}" data-i="${i}">
         <span class="sh-ic">${l.kind === 'image' ? '▣' : 'T'}</span>
         <span class="sh-ln"${l.kind === 'text' ? ' data-noi18n' : ''}>${esc(layerName(l))}</span>
-        <span class="sh-lf" data-noi18n>${l.kind === 'text' ? esc(S.fontLabel(l.font)) : ''}</span></div>`).reverse().join('')
+        <span class="sh-lf" data-noi18n>${l.kind === 'text' ? esc(S.fontLabel(l.font)) : ''}</span></button>`).reverse().join('')
         || '<div class="hint">Nessun livello: aggiungi un testo o un\'immagine.</div>';
       box.querySelectorAll('.sh-layer').forEach((r) => r.addEventListener('click', () => select(+r.dataset.i)));
+      if (had) box.querySelector('.sh-layer.on')?.focus(); // la lista è stata ricreata
       $('#shUp').disabled = sel >= draft.layers.length - 1;
       $('#shDown').disabled = sel <= 0;
       $('#shDup').disabled = $('#shDel').disabled = sel < 0;

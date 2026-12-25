@@ -439,6 +439,8 @@
 
   /* ========================================================= param rows UI */
   const rows = {};
+  /** voce scelta: classe per l'aspetto, aria-pressed per gli screen reader */
+  const mark = (node, on) => { node.classList.toggle('on', on); node.setAttribute('aria-pressed', on); };
 
   function buildRow(def, path, base, onChange) {
     const row = el('div', 'prow');
@@ -514,7 +516,7 @@
       row.append(sel);
     } else if (def.type === 'bool') {
       const lab = el('label', 'chk');
-      const cb = el('input'); cb.type = 'checkbox';
+      const cb = el('input'); cb.type = 'checkbox'; cb.setAttribute('aria-label', def.label);
       lab.append(cb, el('span'), document.createTextNode('attivo'));
       api.set = (v) => { base[def.key] = !!v; cb.checked = !!v; };
       cb.addEventListener('change', () => { api.set(cb.checked); onChange(def, 'commit'); });
@@ -856,8 +858,8 @@
     app.selKey = null;
     buildParamsUI();
     buildPresetUI();
-    $$('.gitem').forEach((it) => it.classList.toggle('on', it.dataset.id === g.id));
-    $$('#menuGens .mi[data-gen]').forEach((it) => it.classList.toggle('on', it.dataset.gen === g.id));
+    $$('.gitem').forEach((it) => mark(it, it.dataset.id === g.id));
+    $$('#menuGens .mi[data-gen]').forEach((it) => mark(it, it.dataset.gen === g.id));
     $('#genName').textContent = g.name;
     resetAll(true);
     if (app.view !== 'single') remixAll();
@@ -925,12 +927,13 @@
       const card = el('div', 'fxcard' + (fx.on ? '' : ' off') + (fx.open ? '' : ' collapsed'));
       const head = el('div', 'fx-head');
       const chk = el('label', 'chk');
-      const cb = el('input'); cb.type = 'checkbox'; cb.checked = fx.on;
+      const cb = el('input'); cb.type = 'checkbox'; cb.checked = fx.on; cb.setAttribute('aria-label', E.name);
       chk.append(cb, el('span'));
       cb.addEventListener('change', () => { fx.on = cb.checked; card.classList.toggle('off', !fx.on); fxChanged(); });
-      const name = el('span', 'fx-name', E.name);
+      const name = el('button', 'fx-name', E.name);
+      name.setAttribute('aria-expanded', !!fx.open);
       name.title = 'Mostra / nascondi parametri';
-      name.addEventListener('click', () => { fx.open = !fx.open; card.classList.toggle('collapsed', !fx.open); });
+      name.addEventListener('click', () => { fx.open = !fx.open; card.classList.toggle('collapsed', !fx.open); name.setAttribute('aria-expanded', !!fx.open); });
       const up = el('button', 'btn mini', '▲'); up.title = 'Sposta su';
       const dn = el('button', 'btn mini', '▼'); dn.title = 'Sposta giù';
       const rm = el('button', 'btn mini', '×'); rm.title = 'Rimuovi';
@@ -949,19 +952,27 @@
   function selectPalette(id) {
     queueMicrotask(() => bgUI && bgUI());
     app.paletteId = id;
-    $$('.pal').forEach((r) => r.classList.toggle('on', r.dataset.id === id));
+    markPalette(id);
     refCache.clear();
     markDirty('gen');
   }
+  function markPalette(id) {
+    $$('.pal').forEach((r) => {
+      r.classList.toggle('on', r.dataset.id === id);
+      $('.nm', r).setAttribute('aria-pressed', r.dataset.id === id);
+    });
+  }
   function buildPaletteUI() {
     const box = $('#palettes');
+    // la lista viene ricreata: il focus torna sulla stessa palette, o su "+ Nuova" se non c'è più
+    const had = box.contains(document.activeElement) && document.activeElement.closest('.pal')?.dataset.id;
     box.innerHTML = '';
     for (const pal of MJ.palettes) {
       const row = el('div', 'pal' + (pal.custom ? ' custom' : ''));
       row.dataset.id = pal.id;
       const bar = el('div', 'bar');
       for (const c of pal.stops) { const sw = el('i'); sw.style.background = c; bar.append(sw); } // tinte piatte, niente gradienti
-      const nm = el('span', 'nm', pal.name);
+      const nm = el('button', 'nm', pal.name); // il clic risale alla riga
       if (pal.custom) nm.dataset.noi18n = '';
       row.append(nm, bar);
       if (pal.custom) {
@@ -973,7 +984,8 @@
       row.addEventListener('click', () => selectPalette(pal.id));
       box.append(row);
     }
-    $$('.pal').forEach((r) => r.classList.toggle('on', r.dataset.id === app.paletteId));
+    markPalette(app.paletteId);
+    if (had) ($$('.pal').find((r) => r.dataset.id === had)?.querySelector('.pal-ed') || $('#palNew')).focus({ preventScroll: true });
     if (!MJ.palettes.some((p) => p.id === app.paletteId)) selectPalette(MJ.palettes[0].id);
   }
   $('#palNew').addEventListener('click', () => openPaletteEditor(null));
@@ -1276,7 +1288,7 @@
     const free = typed ? `${typed.a}:${typed.b}` : `${app.w / g}:${app.h / g}`;
     $('#arLbl').textContent = r ? `${r[0]}:${r[1]}` : free.length < 8 ? free : (app.w / app.h).toFixed(2) + ':1';
     icoStyle($('#arIco'), app.w, app.h, 11);
-    $$('#arDrop .ar-it').forEach((it) => it.classList.toggle('on', !!r && it.dataset.r === `${r[0]}:${r[1]}`));
+    $$('#arDrop .ar-it').forEach((it) => mark(it, !!r && it.dataset.r === `${r[0]}:${r[1]}`));
     // i campi seguono il formato attuale, tranne mentre ci si scrive
     if (!$('#arDrop').contains(document.activeElement)) {
       const [a, b] = r || (typed ? [typed.a, typed.b] : free.length < 8 ? [app.w / g, app.h / g] : [+(app.w / app.h).toFixed(2), 1]);
@@ -1355,9 +1367,9 @@
     drop.append(el('div', 'ar-h', 'Proporzioni'));
     const grid = el('div', 'ar-grid');
     for (const [a, b, desc] of RATIOS) {
-      const it = el('div', 'ar-it');
+      const it = el('button', 'ar-it');
       it.dataset.r = `${a}:${b}`;
-      const box = el('div', 'ar-box');
+      const box = el('span', 'ar-box');
       const i = el('i');
       icoStyle(i, a, b, 26);
       box.append(i);
@@ -1421,11 +1433,13 @@
     syncLock();
     drop.append(el('div', 'ar-note', 'Proporzioni e pixel cambiano anche il file in uscita. Con un rapporto il lato corto resta uguale.'));
     function close() {
-      if (drop.contains(document.activeElement)) document.activeElement.blur();
+      if (drop.contains(document.activeElement)) $('#arBtn').focus();
       menu.classList.remove('open');
+      $('#arBtn').setAttribute('aria-expanded', false);
       syncAspectUI(); // scarta i valori scritti e non confermati
     }
-    $('#arBtn').addEventListener('click', () => { if (menu.classList.contains('open')) close(); else menu.classList.add('open'); });
+    $('#arBtn').addEventListener('click', () => { if (menu.classList.contains('open')) close(); else { menu.classList.add('open'); $('#arBtn').setAttribute('aria-expanded', true); } });
+    $('#arBtn').setAttribute('aria-expanded', false);
     document.addEventListener('mousedown', (e) => { if (menu.classList.contains('open') && !menu.contains(e.target)) close(); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.classList.contains('open')) close(); });
   }
@@ -2033,8 +2047,8 @@
     const items = RATIOS.map(([a, b, desc]) => {
       const [w, h] = sizeFor(a, b);
       const k = 26 / Math.max(a, b);
-      return `<div class="bx-it${batchSel.has(`${a}:${b}`) ? ' on' : ''}" data-r="${a}:${b}" title="${desc} · ${w}×${h}">
-        <div class="ar-box"><i style="width:${Math.max(3, Math.round(a * k))}px;height:${Math.max(3, Math.round(b * k))}px"></i></div><span>${a}:${b}</span></div>`;
+      return `<button class="bx-it${batchSel.has(`${a}:${b}`) ? ' on' : ''}" aria-pressed="${batchSel.has(`${a}:${b}`)}" data-r="${a}:${b}" title="${desc} · ${w}×${h}">
+        <span class="ar-box"><i style="width:${Math.max(3, Math.round(a * k))}px;height:${Math.max(3, Math.round(b * k))}px"></i></span><span>${a}:${b}</span></button>`;
     }).join('');
     openDialog('Esporta in più proporzioni', `
       <div>Scegli le proporzioni: ogni versione viene calcolata da capo con lo stesso seed, parametri, keyframe ed effetti.</div>
@@ -2049,7 +2063,7 @@
     $$('.bx-it').forEach((it) => it.addEventListener('click', () => {
       const r = it.dataset.r;
       batchSel.has(r) ? batchSel.delete(r) : batchSel.add(r);
-      it.classList.toggle('on', batchSel.has(r));
+      mark(it, batchSel.has(r));
     }));
   }
   async function exportBatch() {
@@ -2703,7 +2717,10 @@
       const body = el('div', 'body');
       const chip = el('span', 'chip', g.category);
       chip.style.setProperty('--cc', CAT_COLOR[g.category] || 'var(--olive)');
-      body.append(chip, el('h3', '', g.name), el('p', '', g.description));
+      // il pulsante sta nel titolo e copre tutta la scheda: il clic risale alla scheda
+      const h3 = el('h3');
+      h3.append(el('button', 'card-go', g.name));
+      body.append(chip, h3, el('p', '', g.description));
       card.append(th, body);
       card.addEventListener('click', () => { loadGen(g.id); closeHub(); });
       grid.append(card);
@@ -2722,7 +2739,7 @@
       h.append(sq, document.createTextNode(cat));
       list.append(h);
       for (const g of MJ.generators.filter((x) => x.category === cat)) {
-        const it = el('div', 'gitem');
+        const it = el('button', 'gitem');
         it.dataset.id = g.id;
         const c = el('img');
         c.width = c.height = 64; c.alt = ''; c.decoding = 'async';
@@ -2737,7 +2754,7 @@
         it.append(c, el('span', 'gn', g.name));
         it.addEventListener('click', () => loadGen(g.id));
         list.append(it);
-        const mi = el('div', 'mi', `${g.name}<kbd>${++n}</kbd>`);
+        const mi = el('button', 'mi', `${g.name}<kbd>${++n}</kbd>`);
         mi.dataset.gen = g.id;
         mi.addEventListener('click', () => { closeMenus(); loadGen(g.id); });
         menu.append(mi);
@@ -2828,6 +2845,7 @@
       fs.classList.toggle('on', on);
       fs.textContent = on ? '▣' : '□';
       fs.title = on ? 'Esci dallo schermo intero' : 'Schermo intero (F11)';
+      fs.setAttribute('aria-label', fs.title);
     };
     fs.addEventListener('click', () => {
       if (document.fullscreenElement) document.exitFullscreen?.();
@@ -2837,8 +2855,40 @@
     sync();
   }
   const hubIsOpen = () => $('#hub').classList.contains('open');
-  const openHub = () => { $('#hub').classList.add('open'); hubBanner.start(); };
-  const closeHub = () => { $('#hub').classList.remove('open'); hubBanner.stop(); };
+  /* Finestre modali (hub e dialog): all'apertura il focus entra nella finestra,
+     quello che sta sotto diventa inerte, alla chiusura il focus torna da dove era partito. */
+  const opener = {}; // id → elemento che aveva il focus
+  // controllo raggiunto da tastiera: solo quello risponde a Spazio, dopo un clic del mouse Spazio resta play / pausa
+  // (:focus-visible non basta: il browser lo riattiva appena si preme un tasto)
+  let byKey = false, keyFocus = null;
+  addEventListener('keydown', () => { byKey = true; }, true);
+  addEventListener('pointerdown', () => { byKey = false; }, true);
+  addEventListener('focusin', (e) => { keyFocus = byKey ? e.target : null; }, true);
+  const isOpen = (id) => $('#' + id).classList.contains('open');
+  function syncInert() {
+    $('#app').inert = isOpen('hub') || isOpen('dlg');
+    $('#hub').inert = isOpen('dlg');
+  }
+  function openModal(id) {
+    if (!isOpen(id)) opener[id] = { node: document.activeElement, byKey: keyFocus === document.activeElement };
+    $('#' + id).classList.add('open');
+    syncInert();
+    $(`#${id} > .win`).focus({ preventScroll: true });
+  }
+  function closeModal(id) {
+    if (!isOpen(id)) return;
+    $('#' + id).classList.remove('open');
+    syncInert();
+    let to = opener[id].node;
+    const wasKey = opener[id].byKey;
+    opener[id] = null;
+    // niente da ritrovare (prima apertura, scorciatoia) o elemento sparito: il pulsante play
+    if (!to || to === document.body || !to.getClientRects().length) to = $('#btnPlay');
+    to.focus({ preventScroll: true });
+    if (!wasKey) keyFocus = null;
+  }
+  const openHub = () => { openModal('hub'); hubBanner.start(); };
+  const closeHub = () => { closeModal('hub'); hubBanner.stop(); };
 
   /* ================================================================ dialog */
   function openDialog(title, html, buttons = [{ label: 'OK', primary: true, act: closeDialog }], opts = {}) {
@@ -2852,9 +2902,9 @@
       btn.addEventListener('click', b.act);
       foot.append(btn);
     }
-    $('#dlg').classList.add('open');
+    openModal('dlg');
   }
-  function closeDialog() { $('#dlg').classList.remove('open'); }
+  function closeDialog() { closeModal('dlg'); }
 
   const SHORTCUTS = [
     ['Spazio', 'Play / pausa'], ['← →', 'Frame precedente / successivo'], ['Home', 'Torna al frame 0'],
@@ -2960,17 +3010,23 @@
   /* ================================================================= menus */
   const menus = $$('.menu');
   const subs = $$('.msub');
-  const closeMenus = () => [...menus, ...subs].forEach((m) => m.classList.remove('open'));
+  const setMenu = (m, on) => { m.classList.toggle('open', on); m.firstElementChild.setAttribute('aria-expanded', on); };
+  const closeMenus = () => {
+    // la voce scelta sta per sparire: il focus passa al titolo del suo menu
+    const f = document.activeElement;
+    if (f && f.matches('.mdrop button')) $('.mtitle', f.closest('.menu')).focus();
+    [...menus, ...subs].forEach((m) => setMenu(m, false));
+  };
   // sottomenu: si apre al passaggio del mouse, o con un clic / tocco sulla voce
   subs.forEach((s) => {
     const open = () => {
-      s.classList.add('open');
+      setMenu(s, true);
       // non oltre il bordo inferiore della finestra: il resto scorre
       const d = $('.msub-drop', s);
       d.style.maxHeight = `${Math.max(120, innerHeight - d.getBoundingClientRect().top - 8)}px`;
     };
     s.addEventListener('mouseenter', open);
-    s.addEventListener('mouseleave', () => s.classList.remove('open'));
+    s.addEventListener('mouseleave', () => setMenu(s, false));
     s.firstElementChild.addEventListener('click', open);
   });
   menus.forEach((m) => {
@@ -2978,18 +3034,56 @@
       e.stopPropagation();
       const was = m.classList.contains('open');
       closeMenus();
-      if (!was) m.classList.add('open');
+      if (!was) setMenu(m, true);
     });
     m.addEventListener('mouseenter', () => {
-      if (menus.some((x) => x.classList.contains('open'))) { closeMenus(); m.classList.add('open'); }
+      if (menus.some((x) => x.classList.contains('open'))) { closeMenus(); setMenu(m, true); }
     });
+    // uscendo con Tab il menu si chiude
+    m.addEventListener('focusout', (e) => { if (e.relatedTarget && !m.contains(e.relatedTarget)) { setMenu(m, false); $$('.msub', m).forEach((x) => setMenu(x, false)); } });
+  });
+  // frecce nei menu: su e giù tra le voci, destra e sinistra tra i menu, Esc chiude
+  $('#menubar').addEventListener('keydown', (e) => {
+    const cur = e.target.closest('button'), m = e.target.closest('.menu');
+    if (!cur || !m || e.metaKey || e.ctrlKey || e.altKey) return;
+    const sub = cur.closest('.msub-drop'), onTitle = cur.matches('.mtitle');
+    const items = (box) => [...box.querySelectorAll('button')].filter((b) => b.getClientRects().length && !b.classList.contains('dis') && (sub || !b.closest('.msub-drop')));
+    const go = (dir) => {
+      const n = menus[(menus.indexOf(m) + dir + menus.length) % menus.length], was = m.classList.contains('open');
+      closeMenus();
+      if (was) setMenu(n, true);
+      $('.mtitle', n).focus();
+    };
+    const k = e.key;
+    if (k === 'ArrowDown' || k === 'ArrowUp' || ((k === 'Home' || k === 'End') && !onTitle)) {
+      if (onTitle) { closeMenus(); setMenu(m, true); }
+      const list = items(sub || $('.mdrop', m)), i = list.indexOf(cur);
+      const n = k === 'Home' ? 0 : k === 'End' ? list.length - 1 : k === 'ArrowDown' ? (i + 1) % list.length : (i < 0 ? list.length : i) - 1;
+      list.at(n)?.focus();
+    } else if (k === 'ArrowRight' && cur.parentElement.matches('.msub')) {
+      cur.click();
+      $('.msub-drop button', cur.parentElement)?.focus();
+    } else if (sub && (k === 'ArrowLeft' || k === 'Escape')) {
+      sub.previousElementSibling.focus();
+      setMenu(sub.parentElement, false);
+    } else if (k === 'ArrowRight') go(1);
+    else if (k === 'ArrowLeft') go(-1);
+    else if (k === 'Escape' && m.classList.contains('open')) closeMenus();
+    else return;
+    e.preventDefault(); e.stopPropagation();
   });
   document.addEventListener('mousedown', (e) => { if (!e.target.closest('.menu')) closeMenus(); });
 
   /* ============================================================== keyboard */
   document.addEventListener('keydown', (e) => {
-    if (e.target.matches?.('input, select, textarea') || e.metaKey || e.ctrlKey || e.altKey) return;
-    if (e.key === 'Escape') { closeHub(); closeDialog(); closeMenus(); selectKey(null); return; }
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    // Esc chiude solo la finestra in primo piano, anche da dentro un campo
+    if (e.key === 'Escape' && (isOpen('dlg') || isOpen('hub'))) { e.preventDefault(); if (isOpen('dlg')) closeDialog(); else closeHub(); return; }
+    if (e.target.matches?.('input:not([type=checkbox]), select, textarea')) return;
+    if (e.key === 'Escape') { closeMenus(); selectKey(null); return; }
+    // con una finestra aperta l'editor sotto non risponde; nell'hub restano 1–9 e ?
+    if (isOpen('dlg') || (isOpen('hub') && !/^[1-9?]$/.test(e.key))) return;
+    if (e.key === ' ' && e.target === keyFocus && e.target.matches('button, input[type=checkbox]')) return;
     if ((e.key === 'Delete' || e.key === 'Backspace') && app.selKey) { e.preventDefault(); deleteSelKey(); return; }
     const map = {
       ' ': 'toggle', ArrowRight: 'step', ArrowLeft: 'back', Home: 'home',
@@ -3056,7 +3150,7 @@
   // cursore di un parametro del generatore nel pannello: i widget lo pilotano con eventi input/change,
   // così passano dalla stessa logica (keyframe, annulla, link condiviso) anche col pannello nascosto
   const paramSlider = (key) => (rows['g.' + key] && rows['g.' + key].sl) || null;
-  MJ.ui = { CAT_COLOR, fitAll, tlDraw, shownFrame, run, lfoOn, setTab, seek, paramSlider };
+  MJ.ui = { closeMenus, modalOpen: () => isOpen('dlg') || isOpen('hub'), CAT_COLOR, fitAll, tlDraw, shownFrame, run, lfoOn, setTab, seek, paramSlider };
   // funzioni interne usate da js/project.js (progetto, link, annulla, export extra…)
   MJ.api = {
     app, $, $$, el, status, download, baseName, loadGen, applyValues, setSize, resetAll, markDirty, dropBake,

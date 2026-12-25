@@ -56,6 +56,14 @@ html, body {
 }
 
 button, input, select { font: inherit; color: inherit; }
+/* pulsanti veri (raggiungibili con Tab) che non hanno l'aspetto di un pulsante */
+button:where(.tb-home, .mtitle, .mi, .gitem, .nm, .sec-tg, .fx-name, .ar-it, .bx-it, .sh-layer, .card-go, .th-go) {
+  margin: 0; padding: 0; border: 0; background: none; text-align: left;
+  letter-spacing: inherit; text-transform: inherit; cursor: pointer;
+}
+button:where(.mi, .gitem, .sh-layer) { width: 100%; }
+button:where(.tb-home, .mtitle, .mi, .gitem, .sec-tg, .fx-name, .ar-it, .bx-it, .sh-layer, .th-go):focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+.win:focus { outline: none; } /* il focus entra nella finestra, non su un controllo */
 .hidden { display: none !important; }
 .tflex { flex: 1; }
 .dim { color: var(--dim); }
@@ -107,13 +115,13 @@ button, input, select { font: inherit; color: inherit; }
 .tb-home:hover .tb-name { filter: brightness(1.25); }
 .tb-title { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: .9; }
 .tb-btns { display: flex; gap: 2px; }
-.tb-btns i {
-  font-style: normal; width: 18px; height: 16px; display: grid; place-items: center;
+.tb-btns button {
+  padding: 0; line-height: 1.3; width: 18px; height: 16px; display: grid; place-items: center;
   background: var(--face); color: var(--text); font-size: 12px;
   border: 1px solid; border-color: var(--hi) var(--lo) var(--lo) var(--hi);
 }
-.tb-btns i[data-act] { cursor: pointer; }
-.tb-btns i[data-act]:hover { background: var(--orange); }
+.tb-btns button[data-act] { cursor: pointer; }
+.tb-btns button[data-act]:hover { background: var(--orange); }
 
 /* ---------- menubar ---------- */
 .menubar { display: flex; background: var(--panel); border-bottom: 1px solid var(--lo); padding: 0 4px; position: relative; z-index: 20; }
@@ -192,7 +200,10 @@ button, input, select { font: inherit; color: inherit; }
 
 .chk { display: flex; align-items: center; gap: 7px; cursor: pointer; color: var(--dim); }
 .chk.inline { display: inline-flex; }
-.chk input { display: none; }
+.chk { position: relative; }
+/* invisibile ma presente: Tab lo raggiunge, il quadratino accanto mostra stato e focus */
+.chk input { position: absolute; left: 0; top: 50%; width: 13px; height: 13px; margin: -7px 0 0; opacity: 0; pointer-events: none; }
+.chk input:focus-visible + span { outline: 2px solid var(--text); outline-offset: 2px; }
 .chk span {
   width: 13px; height: 13px; background: var(--ink); flex: none;
   border: 1px solid; border-color: var(--lo) var(--hi2) var(--hi2) var(--lo);
@@ -374,6 +385,8 @@ input[type=range].slider::-moz-range-thumb { width: 9px; height: 16px; border-ra
 .pal .bar i { flex: 1; display: block; }
 .pal .nm { width: 64px; color: var(--dim); font-size: 12px; }
 .pal:hover .nm { color: var(--text); }
+.pal:has(.nm:focus-visible) { outline: 2px solid var(--text); outline-offset: -2px; }
+.pal .nm:focus-visible { outline: none; }
 .pal.on { border-color: var(--chartreuse); background: #1b1310; }
 .pal.on .nm { color: var(--chartreuse); }
 #palettes { display: flex; flex-direction: column; gap: 3px; max-height: 214px; overflow-y: auto; }
@@ -450,7 +463,12 @@ input[type=range].slider::-moz-range-thumb { width: 9px; height: 16px; border-ra
 .dotnum { font-size: 18px; color: var(--teal); }
 .hub-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; padding: 16px 22px 22px; overflow-y: auto; }
 .card { background: var(--face); border: 1px solid; border-color: var(--hi) var(--lo) var(--lo) var(--hi); cursor: pointer; display: flex; flex-direction: column; }
-.card:hover { outline: 2px solid var(--chartreuse); outline-offset: 1px; }
+.card { position: relative; }
+.card:hover, .card:has(.card-go:focus-visible) { outline: 2px solid var(--chartreuse); outline-offset: 1px; }
+.card:has(.card-go:focus-visible) { outline-width: 4px; }
+.card-go { width: 100%; scroll-margin: 320px 0 160px; overflow-wrap: anywhere; }
+.card-go:focus-visible { outline: none; }
+.card-go::after { content: ''; position: absolute; inset: 0; }
 .card .thumb { aspect-ratio: 1; background: #000; border-bottom: 1px solid var(--lo); position: relative; }
 .card .thumb canvas, .card .thumb img { width: 100%; height: 100%; display: block; }
 .card .body { padding: 8px 10px 11px; display: flex; flex-direction: column; gap: 5px; }
@@ -515,8 +533,9 @@ input[type=range].slider::-moz-range-thumb { width: 9px; height: 16px; border-ra
 .mi-accent { cursor: default; }
 .mi-accent:hover { background: transparent; color: inherit; }
 .acc-row { display: flex; gap: 3px; }
-.acc-row i { width: 14px; height: 14px; background: var(--sw); border: 1px solid var(--ink); cursor: pointer; display: block; }
-.acc-row i.on { outline: 2px solid var(--text); }
+.acc-row button { padding: 0; width: 14px; height: 14px; background: var(--sw); border: 1px solid var(--ink); cursor: pointer; display: block; }
+.acc-row button.on { outline: 2px solid var(--text); }
+.acc-row button:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
 
 /* status: chip a tinta piena */
 #stGen { background: var(--violet); color: #fff; border-color: var(--violet); }
@@ -662,6 +681,11 @@ input[type=range].slider::-moz-range-thumb { width: 9px; height: 16px; border-ra
 .tb-name { margin-top: -2px; }
 .panel-h, .sec-h { flex: none; padding: 2px 8px 4px; min-width: 0; overflow: hidden; white-space: nowrap; }
 .panel-h > :not(.sq), .sec-h > :not(.sq) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* il nome del generatore si accorcia dentro il suo pulsante */
+.panel-h > .sec-tg, .sec-h > .sec-tg { overflow: visible; white-space: nowrap; }
+.sec-tg #genName { display: block; overflow: hidden; text-overflow: ellipsis; }
+.panel-h:has(.sec-tg:focus-visible), .sec-h:has(.sec-tg:focus-visible) { outline: 2px solid currentColor; outline-offset: -4px; }
+.sec-tg:focus-visible { outline: none; }
 .hw-name { max-width: 170px; white-space: normal; overflow: visible; margin: 2px 0 6px; }
 .card h3 { overflow-wrap: anywhere; }
 
@@ -948,7 +972,7 @@ input[type=range].slider::-moz-range-thumb { width: 9px; height: 16px; border-ra
 .th-item { display: grid; grid-template-columns: 48px 1fr auto; gap: 6px; align-items: start; padding: 4px; background: var(--face); border: 1px solid var(--lo); }
 .th-item.on { border-color: var(--chartreuse); box-shadow: inset 3px 0 0 var(--chartreuse); }
 .th-thumb { width: 48px; height: 48px; object-fit: cover; display: block; cursor: pointer; background: #000; }
-.th-thumb:hover { outline: 1px solid var(--chartreuse); }
+.th-go:hover { outline: 1px solid var(--chartreuse); }
 .th-main { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .th-name { color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .th-info { color: var(--dim); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

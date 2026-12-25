@@ -344,8 +344,10 @@ body.idle .hint{opacity:0}
       const row = A.el('div', 'th-item' + (i === T.cur && T.playing ? ' on' : ''));
       const img = A.el('img', 'th-thumb');
       img.src = it.thumb; img.alt = '';
-      img.title = 'Porta in scena';
-      img.addEventListener('click', () => (T.playing ? show(i) : start(i)));
+      const go = A.el('button', 'th-go');
+      go.title = 'Porta in scena';
+      go.append(img);
+      go.addEventListener('click', () => (T.playing ? show(i) : start(i)));
       const main = A.el('div', 'th-main');
       const name = A.el('div', 'th-name');
       name.dataset.noi18n = '';
@@ -381,7 +383,7 @@ body.idle .hint{opacity:0}
         if (!T.queue.length && T.playing) stop();
         save(); renderList(); uiNow();
       });
-      row.append(img, main, btns);
+      row.append(go, main, btns);
       box.append(row);
     });
   }

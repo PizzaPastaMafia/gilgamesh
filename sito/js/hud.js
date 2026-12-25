@@ -71,7 +71,7 @@
     // anche gli overlay (hub, dialog) stanno fuori da #app
     document.documentElement.style.setProperty('--accent', COLORS[a]);
     document.documentElement.style.setProperty('--accent-ink', inkFor(a));
-    $$('[data-accent]').forEach((i) => i.classList.toggle('on', i.dataset.accent === a));
+    $$('[data-accent]').forEach((i) => { i.classList.toggle('on', i.dataset.accent === a); i.setAttribute('aria-pressed', i.dataset.accent === a); });
   }
 
   // intestazioni a blocchi di colore pieno, presi dal quadratino .sq
@@ -213,8 +213,14 @@
     for (const h of $$('.panel-h, .sec-h')) {
       if (h.id === 'genName' || $('#genName', h)) h.dataset.key = 'generatore';
       const k = secKey(h);
+      // il titolo diventa un pulsante: si raggiunge con Tab, il clic risale all'intestazione
+      const b = document.createElement('button');
+      b.className = 'sec-tg';
+      const t = $('#genName', h) || [...h.childNodes].find((n) => n.nodeType === 3 && n.nodeValue.trim());
+      t.before(b); b.append(t);
       setCollapsed(h, !!S.collapsed[k]);
-      h.addEventListener('click', () => {
+      h.addEventListener('click', (e) => {
+        if (e.target.closest('button:not(.sec-tg)')) return; // il pulsante ? non richiude la sezione
         const now = !isCollapsed(h);
         setCollapsed(h, now);
         S.collapsed[k] = now;
@@ -226,6 +232,7 @@
   function setCollapsed(h, on) {
     if (h.classList.contains('sec-h')) h.parentElement.classList.toggle('collapsed', on);
     else h.classList.toggle('collapsed', on);
+    $('.sec-tg', h)?.setAttribute('aria-expanded', !on);
   }
 
   /* ============================================================ widget */
@@ -590,12 +597,11 @@
   }
 
   /* ===================================================== menu / input */
-  const closeMenus = () => $$('.menu').forEach((m) => m.classList.remove('open'));
   document.addEventListener('click', (e) => {
     const t = e.target.closest('[data-hud-panel],[data-hud-w],[data-hud-all],[data-hud-zen],[data-hud-reset],[data-accent]');
     if (!t) return;
     if (t.dataset.accent) { S.accent = t.dataset.accent; applyAccent(); save(); return; }
-    closeMenus();
+    ui.closeMenus();
     if (t.dataset.hudPanel) togglePanel(t.dataset.hudPanel);
     else if (t.dataset.hudW) setWidget(t.dataset.hudW, !S.widgets[t.dataset.hudW].on);
     else if ('hudAll' in t.dataset) toggleAll();
@@ -613,7 +619,8 @@
   }
 
   document.addEventListener('keydown', (e) => {
-    if (e.target.matches?.('input, select, textarea') || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.target.matches?.('input:not([type=checkbox]), select, textarea') || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.defaultPrevented || ui.modalOpen()) return; // Esc ha appena chiuso una finestra, o ce n'è una aperta
     if (e.key === 'Escape' && S.zen) { toggleZen(); return; }
     const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
     const map = { '[': () => togglePanel('left'), ']': () => togglePanel('right'), t: () => togglePanel('tl'), i: toggleAll, z: toggleZen };
