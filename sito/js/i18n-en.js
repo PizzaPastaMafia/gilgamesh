@@ -173,7 +173,7 @@ MJ.I18N.en = {
 "⚠ AVVISO": "⚠ NOTICE",
 "⚠ Sito programmato con Claude AI · Opus 5.5": "⚠ Site programmed with Claude AI · Opus 5.5",
 "Questo sito è stato programmato con Claude AI (modello Opus 5.5)": "This site was programmed with Claude AI (Opus 5.5 model)",
-"Fotosensibilità: alcune animazioni contengono lampi e motivi in rapido movimento che possono provocare crisi epilettiche nelle persone fotosensibili.": "Photosensitivity: some animations contain flashes and fast-moving patterns that may trigger seizures in people with photosensitive epilepsy.",
+"Fotosensibilità: alcune animazioni contengono lampi e motivi in rapido movimento che possono provocare crisi epilettiche.": "Photosensitivity: some animations contain flashes and fast-moving patterns that may trigger seizures in photosensitive people.",
 "Questo sito è stato interamente programmato con Claude AI, modello Opus 5.5 di Anthropic.": "This site was entirely programmed with Claude AI, Anthropic's Opus 5.5 model.",
 "File": "File",
 "HUD": "HUD",
